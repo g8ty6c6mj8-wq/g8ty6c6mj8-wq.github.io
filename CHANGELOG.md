@@ -6,6 +6,9 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.01 · Alpha · 27.11.2026
+- Plan nutzt die ganze Bildschirmbreite des Handys (vorher breite leere Ränder links und rechts). Muss er verkleinert werden, wird er vorher entsprechend breiter gelegt: weniger Zeilenumbrüche, größere Schrift
+
 ## 3.00 · Alpha · 26.10.2026
 - Ganzer Plan auf einer Seite ohne Wischen, Gassenbreite wie bisher
 - Einträge blau umrandet, Zwischenplätze grau, ruhigeres Aussehen

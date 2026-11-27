@@ -593,10 +593,10 @@ body { height: 100%; overflow: hidden; display: flex; flex-direction: column; ov
   animation: pop .35s var(--ease) both;
 }
 /* oben Abstand: iOS zeichnet unter der Statusleiste einen Unschärfe-Streifen */
-.wrap { flex: 1 1 auto; min-height: 0; width: 100%; padding-block: 26px 6px; gap: 0; }
+.wrap { flex: 1 1 auto; min-height: 0; width: 100%; padding-block: 26px 6px; gap: 0; overflow-x: clip; }
 .floor {
   flex: 1 1 auto; min-height: 0; grid-template-rows: 1fr;
-  transform: translateY(var(--shift, 0px)) scale(var(--fit, 1)); transform-origin: top center;
+  transform: translateY(var(--shift, 0px)) scale(var(--fit, 1)); transform-origin: top left;
   transition: transform .35s var(--ease);
 }
 .side.left, .side.right, .corridor { grid-row: 1; min-height: 0; }
@@ -834,7 +834,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
           <li><i class="k k-plus">+</i>Mittig eintragen</li>
         </ul>
         <button class="set-btn" id="open-settings" type="button" aria-label="Einstellungen und Hilfe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span>Einstellungen</span></button>
-        <div class="version">Gassenplan <span class="app-version">Version 3.00</span> · Alpha</div>
+        <div class="version">Gassenplan <span class="app-version">Version 3.01</span> · Alpha</div>
       </div>
       <div class="rack" id="left" role="group" aria-label="Linke Seite"><button type="button" class="g" aria-pressed="false" aria-label="Gasse 31, leer" style="--i: 1; --pt: 2px; --pb: 2px;"><span class="plate">31</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 30 und 31, leer"><span class="plate">30/31</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 30, leer" style="--i: 2; --pt: 2px; --pb: 2px;"><span class="plate">30</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 29 und 30, leer"><span class="plate">29/30</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 29, leer" style="--i: 3; --pt: 2px; --pb: 2px;"><span class="plate">29</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 28 und 29, leer"><span class="plate">28/29</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 28, leer" style="--i: 4; --pt: 2px; --pb: 2px;"><span class="plate">28</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 27 und 28, leer"><span class="plate">27/28</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g flash" aria-pressed="false" aria-label="Gasse 27, Modell 587 Charge 27426" style="--i: 5; --pt: 2px; --pb: 2px;"><span class="plate">27</span><span class="bays"><span class="stack"><span class="t pop"><b>587</b><span class="ch">27426</span></span></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 26 und 27, leer"><span class="plate">26/27</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 26, leer" style="--i: 6; --pt: 2px; --pb: 2px;"><span class="plate">26</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 25 und 26, leer"><span class="plate">25/26</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 25, leer" style="--i: 7; --pt: 2px; --pb: 2px;"><span class="plate">25</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 24 und 25, leer"><span class="plate">24/25</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 24, leer" style="--i: 8; --pt: 2px; --pb: 2px;"><span class="plate">24</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 23 und 24, leer"><span class="plate">23/24</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 23, leer" style="--i: 9; --pt: 2px; --pb: 2px;"><span class="plate">23</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 22 und 23, leer"><span class="plate">22/23</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 22, leer" style="--i: 10; --pt: 2px; --pb: 2px;"><span class="plate">22</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 21 und 22, leer"><span class="plate">21/22</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 21, leer" style="--i: 11; --pt: 2px; --pb: 2px;"><span class="plate">21</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 20 und 21, leer"><span class="plate">20/21</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 20, leer" style="--i: 12; --pt: 2px; --pb: 2px;"><span class="plate">20</span><span class="bays"><span class="stack"></span></span></button></div>
     </div>
@@ -908,7 +908,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     <div class="sheet-body">
       <section class="offline">
         <div class="label">Stand</div>
-        <!--stand--><p id="stand">Stand: 12.10.2026, 04:46 · 1 Eintrag in den Gassen</p><!--/stand-->
+        <!--stand--><p id="stand">Stand: 12.10.2026, 06:46 · 1 Eintrag in den Gassen</p><!--/stand-->
       </section>
       <section class="sync" id="sync" hidden="">
         <div class="label">Gemeinsamer Speicher</div>
@@ -971,9 +971,9 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 (() => {
   const SOURCE = '<!doctype html>\n' + document.documentElement.outerHTML;
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.00', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.01', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
-  const VERSION_HISTORY = [{"v": "3.00", "d": "26.10.2026", "t": "Ganzer Plan auf einer Seite ohne Wischen, Gassenbreite wie bisher"}, {"v": "2.8", "d": "26.10.2026", "t": "Updates werden zuverlässiger geladen"}, {"v": "2.7", "d": "15.10.2026", "t": "Datenschutzhinweise gekürzt"}, {"v": "2.6", "d": "15.10.2026", "t": "Datenschutzhinweise in den Einstellungen"}, {"v": "2.5", "d": "13.10.2026", "t": "Interne Verbesserungen, ohne Hinweisfenster"}, {"v": "2.4", "d": "13.10.2026", "t": "Interne Verbesserungen für den Verantwortlichen"}, {"v": "2.3", "d": "13.10.2026", "t": "Neue Auswahl „Belegt“: Gasse oder Zwischenplatz als besetzt markieren, ohne Modell und Charge"}, {"v": "2.2", "d": "12.10.2026", "t": "Startbild nennt den Entwickler: Kadir Atak"}, {"v": "2.1", "d": "12.10.2026", "t": "Mehr Abstand zwischen Zwischenplätzen und den Einträgen der Gassen daneben"}, {"v": "2.0", "d": "12.10.2026", "t": "Neues Erscheinungsbild: Kopfleiste mit Live-Status, Regale als Karten, Übersicht vorne links"}, {"v": "1.x", "d": "12.10.2026", "t": "1.9 Zwischenplätze blau, Schild abgesetzt von der Gassennummer, flachere Gassen"}];
+  const VERSION_HISTORY = [{"v": "3.01", "d": "27.11.2026", "t": "Plan nutzt die ganze Bildschirmbreite des Handys (vorher breite leere Ränder links und rechts). Muss er verkleinert werden, wird er vorher entsprechend breiter gelegt: weniger Zeilenumbrüche, größere Schrift"}, {"v": "3.00", "d": "26.10.2026", "t": "Ganzer Plan auf einer Seite ohne Wischen, Gassenbreite wie bisher"}, {"v": "2.8", "d": "26.10.2026", "t": "Updates werden zuverlässiger geladen"}, {"v": "2.7", "d": "15.10.2026", "t": "Datenschutzhinweise gekürzt"}, {"v": "2.6", "d": "15.10.2026", "t": "Datenschutzhinweise in den Einstellungen"}, {"v": "2.5", "d": "13.10.2026", "t": "Interne Verbesserungen, ohne Hinweisfenster"}, {"v": "2.4", "d": "13.10.2026", "t": "Interne Verbesserungen für den Verantwortlichen"}, {"v": "2.3", "d": "13.10.2026", "t": "Neue Auswahl „Belegt“: Gasse oder Zwischenplatz als besetzt markieren, ohne Modell und Charge"}, {"v": "2.2", "d": "12.10.2026", "t": "Startbild nennt den Entwickler: Kadir Atak"}, {"v": "2.1", "d": "12.10.2026", "t": "Mehr Abstand zwischen Zwischenplätzen und den Einträgen der Gassen daneben"}, {"v": "2.0", "d": "12.10.2026", "t": "Neues Erscheinungsbild: Kopfleiste mit Live-Status, Regale als Karten, Übersicht vorne links"}, {"v": "1.x", "d": "12.10.2026", "t": "1.9 Zwischenplätze blau, Schild abgesetzt von der Gassennummer, flachere Gassen"}];
   const TOTAL = 31, RIGHT_END = 19;
   const $ = id => document.getElementById(id);
   document.querySelectorAll('.app-version').forEach(e => { e.textContent = 'Version ' + APP_VERSION; });
@@ -983,12 +983,9 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.00', from: '2.8',
+    version: '3.01', from: '3.00',
     items: [
-      ['Alles auf einen Blick', 'Der ganze Plan passt jetzt auf eine Seite, ohne Wischen. Die Gassen sind so breit wie bisher.'],
-      ['Neue Farben', 'Einträge sind blau umrandet, Zwischenplätze grau.'],
-      ['Suche und Einstellungen', 'Beides findest du jetzt oben links unter „Gassenplan“.'],
-      ['Räume wechseln', 'Über den runden Knopf mit den drei Strichen. Du kannst ihn mit dem Finger verschieben. Versand Mechanik und Versand Fort-Knox sind noch in Bearbeitung.'],
+      ['Ganzer Bildschirm', 'Der Plan nutzt jetzt die volle Breite deines Handys. Schrift und Einträge sind dadurch größer und besser lesbar.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1510,10 +1507,11 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 
   // Alle Gassen gleich dick: so hoch, wie die vollste Gasse samt halben Zwischenplätzen braucht
   const MIN_ROW = 30, EDGE = 2, GAP = 3;   // eng, damit alles auf eine Seite passt
-  function fitRows() {
-    const floor = $('floor');
-    const half = s => (s && s.classList.contains('seam') && !s.firstElementChild.classList.contains('free'))
-      ? Math.ceil(s.firstElementChild.offsetHeight / 2) + GAP : EDGE;
+  // Höhe, die die vollste Gasse bei der Planbreite 1/s braucht
+  function needRow(floor, s) {
+    floor.style.width = s < 1 ? (100 / s).toFixed(2) + '%' : '';
+    const half = x => (x && x.classList.contains('seam') && !x.firstElementChild.classList.contains('free'))
+      ? Math.ceil(x.firstElementChild.offsetHeight / 2) + GAP : EDGE;
     let row = MIN_ROW;
     floor.querySelectorAll('.rack > .g').forEach(a => {
       const pt = half(a.previousElementSibling), pb = half(a.nextElementSibling);
@@ -1522,10 +1520,24 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
       const stack = a.querySelector('.stack');
       row = Math.max(row, Math.ceil((stack ? stack.offsetHeight : 0) + pt + pb));
     });
-    // Gassen füllen genau die freie Höhe. Reicht sie nicht, wird der ganze Plan leicht verkleinert.
+    return row;
+  }
+  function fitRows() {
+    const floor = $('floor');
+    floor.style.width = '';
+    // Gassen füllen genau die freie Höhe. Reicht sie nicht, wird der Plan verkleinert –
+    // aber vorher um denselben Faktor breiter gelegt, damit er die ganze Bildschirmbreite nutzt
+    // (breitere Spalten = weniger Zeilenumbrüche = mehr Platz). Größter Faktor, bei dem alles passt.
     const fits = Math.floor((floor.clientHeight - 2) / 19);
-    let scale = 1;
-    if (row <= fits) row = fits; else scale = Math.max(0.6, fits / row);
+    let row = needRow(floor, 1), scale = 1;
+    if (row > fits) {
+      let lo = 0.6, hi = 1;
+      if (needRow(floor, lo) * lo <= fits) {
+        for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (needRow(floor, m) * m <= fits) lo = m; else hi = m; }
+      }
+      scale = Math.floor(lo * 1000) / 1000;
+      row = Math.max(needRow(floor, scale), Math.floor(fits / scale));
+    } else row = fits;
     floor.style.setProperty('--row', row + 'px');
     floor.style.setProperty('--fit', scale.toFixed(3));
     floor.dataset.fit = scale.toFixed(3);
