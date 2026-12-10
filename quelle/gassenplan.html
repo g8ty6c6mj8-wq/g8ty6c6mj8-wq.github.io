@@ -464,6 +464,8 @@ button, input { font: inherit; color: inherit; }
 }
 .addrow input:focus { outline: none; border-color: var(--mark); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark) 30%, transparent); }
 .addrow input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+button, .g { touch-action: manipulation; }
+.fab { touch-action: none; }
 .addform { display: flex; flex-direction: column; gap: 6px; }
 .need { font-size: 13px; font-weight: 600; color: var(--danger); }
 .chargen .none.missing { color: var(--danger); font-weight: 600; }
@@ -915,7 +917,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.04', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.05', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -927,10 +929,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.04', from: '3.03',
+    version: '3.05', from: '3.04',
     items: [
-      ['Tastatur verdeckt nichts mehr', 'Wenn du eine Charge oder ein Modell eintippst, rutscht das Fenster über die Tastatur. Du siehst immer, was du tippst, und den Knopf „Eintragen“.'],
-      ['Kompakter beim Tippen', 'Solange die Tastatur offen ist, wird das Fenster etwas kleiner, damit das Wichtige Platz hat. Danach ist alles wieder wie gewohnt.'],
+      ['Kein Löschen aus Versehen', 'Ein schnelles Doppeltippen auf „Entfernen“ oder eine Charge löscht nicht mehr sofort. Zum Löschen zweimal in Ruhe tippen.'],
+      ['Zur Erinnerung: Tastatur', 'Seit Version 3.04 rutscht das Fenster beim Tippen über die Tastatur. Du siehst immer, was du tippst, und den Knopf „Eintragen“.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1395,7 +1397,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
           belegt ? el('div', { class: 'nr' }, 'Belegt') : el('div', { class: 'nr' }, el('small', {}, 'Modell'), p.modell),
           state.canWrite && el('button', {
             type: 'button', class: 'linkbtn' + (state.armed === rmKey ? ' armed' : ''),
-            onclick: () => state.armed === rmKey ? removePlacement(byId(p.id) || p) : arm(rmKey),
+            onclick: () => state.armed === rmKey ? confirmed() && removePlacement(byId(p.id) || p) : arm(rmKey),
           }, state.armed === rmKey ? 'Wirklich entfernen?' : 'Entfernen')),
       }];
       if (belegt) {
@@ -1458,7 +1460,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         ? el('button', {
             type: 'button', class: 'charge' + (state.armed === key ? ' armed' : ''),
             'aria-label': state.armed === key ? 'Charge ' + c + ' löschen' : 'Charge ' + c,
-            onclick: () => state.armed === key ? removeCharge(byId(p.id) || p, c) : arm(key),
+            onclick: () => state.armed === key ? confirmed() && removeCharge(byId(p.id) || p, c) : arm(key),
           }, c, state.armed === key ? ' · löschen?' : '')
         : el('span', { class: 'charge' }, c));
     });
@@ -1541,7 +1543,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     return Date.now() - draftBlur < 400;
   }
 
-  function arm(key) { state.armed = key; renderSheet(); }
+  // Löschen braucht zwei getrennte Tipps: ein schnelles Doppeltippen zählt nicht als Bestätigung
+  let armedAt = 0;
+  function arm(key) { state.armed = key; armedAt = Date.now(); renderSheet(); }
+  const confirmed = () => Date.now() - armedAt > 450;
 
   $('close').addEventListener('click', close);
   const step = d => { const i = SEQ.indexOf(state.current) + d; if (i >= 0 && i < SEQ.length) open(SEQ[i]); };

@@ -35,7 +35,7 @@ const fs = require('fs');
   await page.reload(); await page.waitForTimeout(2200);
   const after = await gasse(2).innerText();
   await gasse(2).click(); await page.waitForTimeout(500);
-  await page.getByRole('button', { name: 'Entfernen', exact: true }).click(); await page.getByRole('button', { name: 'Wirklich entfernen?' }).click(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Entfernen', exact: true }).click(); await new Promise(r => setTimeout(r, 500)); await page.getByRole('button', { name: 'Wirklich entfernen?' }).click(); await page.waitForTimeout(400);
   const toast = await page.locator('#toast').innerText();
   await page.click('#close'); await page.waitForTimeout(400);
   console.log(JSON.stringify({ card, g2, seam, res, after, toast, removed: await gasse(2).innerText(), heights: await page.evaluate(() => [...new Set([...document.querySelectorAll('.rack > .g')].map(a => Math.round(a.getBoundingClientRect().height)))]) }), errs);

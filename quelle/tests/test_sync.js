@@ -58,7 +58,7 @@ const remoteKeys = () => remote.content ? Object.keys(JSON.parse(remote.content)
   await syncBtn(B.p);
   console.log('4 B sieht A-Eintrag, Gasse 5:', JSON.stringify(await gasse(B.p, 5).innerText()));
   // Löschen auf A kommt bei B an
-  await gasse(A.p, 12).click(); await A.p.getByRole('button', { name: 'Entfernen', exact: true }).click(); await A.p.getByRole('button', { name: 'Wirklich entfernen?' }).click(); await A.p.click('#close'); await A.p.waitForTimeout(400);
+  await gasse(A.p, 12).click(); await A.p.getByRole('button', { name: 'Entfernen', exact: true }).click(); await new Promise(r => setTimeout(r, 500)); await A.p.getByRole('button', { name: 'Wirklich entfernen?' }).click(); await A.p.click('#close'); await A.p.waitForTimeout(400);
   await A.p.waitForTimeout(1800); await syncBtn(B.p);
   console.log('5 Nach Löschen auf A, B Gasse 12:', JSON.stringify(await gasse(B.p, 12).innerText()), '| Remote:', remoteKeys());
   // Netz weg: beide tragen ein, ohne sich abzugleichen

@@ -6,6 +6,9 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.05 · Alpha · 10.12.2026
+- Fehler behoben: Schnelles Doppeltippen auf „Entfernen“ oder eine Charge hat sofort gelöscht, ohne dass man „Wirklich entfernen?“ sehen konnte
+
 ## 3.04 · Alpha · 10.12.2026
 - Fehler behoben: Am iPhone lag die Tastatur über dem Eingabefeld (Charge, neues Modell, Schlüssel), man sah nicht, was man tippt. Die Fenster rutschen jetzt über die Tastatur und werden beim Tippen kompakter
 
