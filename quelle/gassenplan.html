@@ -905,7 +905,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.02', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.03', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -917,12 +917,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.02', from: '3.01',
+    version: '3.03', from: '3.02',
     items: [
-      ['Eintragen ohne Unterbrechung', 'Beim Eintragen einer Charge geht das Feld nicht mehr zu, auch wenn ein Kollege gleichzeitig etwas einträgt. Du musst nicht mehr doppelt tippen.'],
-      ['Modell nur mit Charge', 'Wenn du ein Modell in eine Gasse stellst, gibst du gleich die Charge mit ein. Ohne Charge kann nicht gespeichert werden.'],
-      ['Letzte Charge bleibt', 'Die letzte Charge eines Modells lässt sich nicht einzeln löschen. Trage erst die richtige ein oder entferne das ganze Modell.'],
-      ['Fehlende Charge', 'Öffnest du eine Gasse mit einem älteren Eintrag ohne Charge, steht dort rot „Charge fehlt“. Bitte bei Gelegenheit nachtragen.'],
+      ['Charge löschen', 'Jede Charge lässt sich wieder jederzeit löschen, auch die letzte eines Modells.'],
+      ['Eintragen nur mit Charge', 'Wie bisher: Ein Modell stellst du nur zusammen mit seiner Charge in eine Gasse. Ohne Charge wird nicht gespeichert.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1450,13 +1448,12 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         ? el('button', {
             type: 'button', class: 'charge' + (state.armed === key ? ' armed' : ''),
             'aria-label': state.armed === key ? 'Charge ' + c + ' löschen' : 'Charge ' + c,
-            onclick: () => ch.length === 1 ? lastCharge() : state.armed === key ? removeCharge(byId(p.id) || p, c) : arm(key),
+            onclick: () => state.armed === key ? removeCharge(byId(p.id) || p, c) : arm(key),
           }, c, state.armed === key ? ' · löschen?' : '')
         : el('span', { class: 'charge' }, c));
     });
     return list;
   }
-  const lastCharge = () => toast('Ein Modell braucht mindestens eine Charge. Erst die richtige Charge eintragen, dann diese löschen – oder das ganze Modell entfernen.');
   // Eingabe mit Hinweis „Bitte Charge eintragen“, wenn leer (nur Leerzeichen zählen nicht)
   function chargeInput(id, label, onSave) {
     const inp = el('input', { id, type: 'text', placeholder: 'Charge eintragen', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': label });
@@ -1634,9 +1631,6 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   async function removeCharge(p, c) {
     state.armed = null;
     const ch = (p.chargen || []).filter(x => x !== c);
-    if (!isBelegt(p.modell) && !ch.length) {
-      renderSheet(); lastCharge(); return;
-    }
     try { await state.db.collection('belegung').doc(p.id).update({ chargen: ch, ts: Date.now() }); logChange({ a: 'ch-', g: p.gasse, m: p.modell, c }); }
     catch (e) { fail(e); }
   }

@@ -81,12 +81,13 @@ async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Char
   await card.locator('input').fill(' '); await card.getByRole('button', { name: 'Eintragen' }).click(); await A.waitForTimeout(200);
   check('Weitere Charge nur Leerzeichen: Hinweis, nichts gespeichert', (await entry(A, 12, '854')).chargen.length === 2 && await card.locator('.need').isVisible());
 
-  // Letzte Charge nicht einzeln löschbar
+  // Löschen geht jederzeit, auch die letzte Charge
   await card.getByRole('button', { name: 'Charge CH-0815' }).click(); await card.getByRole('button', { name: 'Charge CH-0815 löschen' }).click(); await A.waitForTimeout(300);
   check('Zweitletzte Charge lässt sich löschen', JSON.stringify((await entry(A, 12, '854')).chargen) === '["CH-4711"]');
-  await card.getByRole('button', { name: 'Charge CH-4711' }).click(); await A.waitForTimeout(200);
-  await card.getByRole('button', { name: /CH-4711/ }).click(); await A.waitForTimeout(300);
-  check('Letzte Charge bleibt stehen (mit Hinweis)', JSON.stringify((await entry(A, 12, '854')).chargen) === '["CH-4711"]' && /mindestens eine Charge/.test(await A.locator('#toast').innerText()));
+  await card.getByRole('button', { name: 'Charge CH-4711' }).click(); await card.getByRole('button', { name: 'Charge CH-4711 löschen' }).click(); await A.waitForTimeout(300);
+  check('Letzte Charge lässt sich auch löschen, Modell zeigt „Charge fehlt“', JSON.stringify((await entry(A, 12, '854')).chargen) === '[]' && /Charge fehlt/.test(await card.innerText()));
+  await card.locator('input').fill('CH-4711'); await card.getByRole('button', { name: 'Eintragen' }).click(); await A.waitForTimeout(300);
+  check('Charge wieder eintragen', JSON.stringify((await entry(A, 12, '854')).chargen) === '["CH-4711"]');
   await A.waitForTimeout(2200);   // eigener Abgleich durch
 
   // --- Fehler von früher: Abgleich während des Tippens ---

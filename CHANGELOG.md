@@ -6,6 +6,9 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.03 · Alpha · 10.12.2026
+- Charge löschen geht wieder jederzeit, auch die letzte eines Modells (Sperre aus 3.02 auf Wunsch entfernt). Eintragen weiterhin nur mit Charge
+
 ## 3.02 · Alpha · 10.12.2026
 - Fehler behoben: Beim Eintragen einer Charge ging das Feld manchmal zu bzw. man musste ein zweites Mal tippen (passierte, wenn ein anderes Handy gleichzeitig etwas eingetragen hatte)
 - Ein Modell kann nur noch zusammen mit einer Charge gestellt werden; leer oder nur Leerzeichen gilt nicht („Bitte Charge eintragen“)
