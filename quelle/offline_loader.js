@@ -396,7 +396,7 @@
   function describe(x) {
     const what = x.m === BELEGT ? 'Belegt' : 'Modell ' + x.m;
     switch (x.a) {
-      case 'add': return x.m === BELEGT ? 'Als belegt markiert ' + where(x.g) : what + ' ' + where(x.g) + ' gestellt';
+      case 'add': return x.m === BELEGT ? 'Als belegt markiert ' + where(x.g) : what + ' ' + where(x.g) + ' gestellt' + (x.c ? ' mit Charge ' + x.c : '');
       case 'del': return (x.m === BELEGT ? 'Belegt entfernt ' + where(x.g) : what + ' ' + where(x.g) + ' entfernt') + (x.c && x.c.length ? ' (Chargen ' + x.c.join(', ') + ')' : '');
       case 'ch+': return 'Charge ' + x.c + ' eingetragen · ' + what + ' ' + where(x.g);
       case 'ch-': return 'Charge ' + x.c + ' entfernt · ' + what + ' ' + where(x.g);

@@ -6,6 +6,12 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.02 · Alpha · 10.12.2026
+- Fehler behoben: Beim Eintragen einer Charge ging das Feld manchmal zu bzw. man musste ein zweites Mal tippen (passierte, wenn ein anderes Handy gleichzeitig etwas eingetragen hatte)
+- Ein Modell kann nur noch zusammen mit einer Charge gestellt werden; leer oder nur Leerzeichen gilt nicht („Bitte Charge eintragen“)
+- Die letzte Charge eines Modells lässt sich nicht einzeln löschen
+- Ältere Einträge ohne Charge bleiben erhalten und sind als „Charge fehlt“ markiert
+
 ## 3.01 · Alpha · 27.11.2026
 - Plan nutzt die ganze Bildschirmbreite des Handys (vorher breite leere Ränder links und rechts). Muss er verkleinert werden, wird er vorher entsprechend breiter gelegt: weniger Zeilenumbrüche, größere Schrift
 

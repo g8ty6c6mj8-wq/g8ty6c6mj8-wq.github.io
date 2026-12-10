@@ -28,8 +28,9 @@ async function handler(route) {
 const gasse = (p, n) => p.locator('.g:not(.half)', { has: p.locator('.plate', { hasText: new RegExp('^' + n + '$') }) });
 async function add(p, n, m, c) {
   await gasse(p, n).click();
+  // Modell nur mit Charge (ab 3.02)
   await p.getByRole('button', { name: '+ ' + m }).click();
-  if (c) { await p.locator('.model', { hasText: m }).locator('input').fill(c); await p.locator('.model', { hasText: m }).getByRole('button', { name: 'Eintragen' }).click(); }
+  await p.fill('#place-charge', c || 'T-1'); await p.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click();
   await p.click('#close'); await p.waitForTimeout(400);
 }
 async function settings(p, on) { if (on) { await p.click('#open-settings'); } else { await p.click('#close-settings'); } await p.waitForTimeout(420); }

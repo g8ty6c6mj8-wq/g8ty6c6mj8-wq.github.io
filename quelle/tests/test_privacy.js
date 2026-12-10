@@ -14,7 +14,7 @@ const { spawn } = require('child_process');
   await page.evaluate(() => { const k = 'gassenplan-offline-v1'; const m = JSON.parse(localStorage.getItem(k)); m.log = [{ id: 'alt1', ts: Date.now() - 100 * 864e5, e: 'x' }]; localStorage.setItem(k, JSON.stringify(m)); });
   await page.reload(); await page.waitForTimeout(2200);
   await page.locator('.rack > .g', { has: page.locator('.plate', { hasText: /^6$/ }) }).click(); await page.waitForTimeout(500);
-  await page.getByRole('button', { name: '+ 854' }).click(); await page.waitForTimeout(1500);
+  await page.getByRole('button', { name: '+ 854' }).click(); await page.fill('#place-charge', 'P-1'); await page.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click(); await page.waitForTimeout(1500);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem('gassenplan-offline-v1')).log.map(e => e.id));
   await page.click('#close'); await page.waitForTimeout(400);
   await page.click('#open-settings'); await page.waitForTimeout(600);

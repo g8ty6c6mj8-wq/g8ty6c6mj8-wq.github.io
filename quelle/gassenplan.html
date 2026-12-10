@@ -463,6 +463,18 @@ button, input { font: inherit; color: inherit; }
   transition: border-color .15s, box-shadow .15s;
 }
 .addrow input:focus { outline: none; border-color: var(--mark); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark) 30%, transparent); }
+.addrow input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+.addform { display: flex; flex-direction: column; gap: 6px; }
+.need { font-size: 13px; font-weight: 600; color: var(--danger); }
+.chargen .none.missing { color: var(--danger); font-weight: 600; }
+.newplace {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: 14px; background: var(--surface-2);
+  animation: rise .25s var(--ease) both;
+}
+.newplace .nr { font-family: var(--f-sign); font-weight: 700; font-size: 22px; line-height: 1; }
+.newplace .nr small { font-family: var(--f-body); font-weight: 600; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.newplace .linkbtn { align-self: flex-start; padding-inline: 0; }
 .btn {
   height: 42px; padding-inline: 16px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--surface-2);
@@ -893,7 +905,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.01', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.02', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -905,9 +917,12 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.01', from: '3.00',
+    version: '3.02', from: '3.01',
     items: [
-      ['Ganzer Bildschirm', 'Der Plan nutzt jetzt die volle Breite deines Handys. Schrift und Einträge sind dadurch größer und besser lesbar.'],
+      ['Eintragen ohne Unterbrechung', 'Beim Eintragen einer Charge geht das Feld nicht mehr zu, auch wenn ein Kollege gleichzeitig etwas einträgt. Du musst nicht mehr doppelt tippen.'],
+      ['Modell nur mit Charge', 'Wenn du ein Modell in eine Gasse stellst, gibst du gleich die Charge mit ein. Ohne Charge kann nicht gespeichert werden.'],
+      ['Letzte Charge bleibt', 'Die letzte Charge eines Modells lässt sich nicht einzeln löschen. Trage erst die richtige ein oder entferne das ganze Modell.'],
+      ['Fehlende Charge', 'Öffnest du eine Gasse mit einem älteren Eintrag ohne Charge, steht dort rot „Charge fehlt“. Bitte bei Gelegenheit nachtragen.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -960,6 +975,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     filterModel: null,
     query: '',
     addingModel: false,
+    placing: null,     // Modell, für das gerade die erste Charge eingegeben wird
     armed: null,       // Schlüssel des Elements, das auf die zweite Bestätigung wartet
   };
 
@@ -1014,7 +1030,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const b = el('button', { type: 'button', class: 'g' + (isHalf(n) ? ' half free' : ''), 'aria-pressed': 'false' },
       el('span', { class: 'plate' }, label(n)),
       el('span', { class: 'bays' }));
-    b.addEventListener('click', () => state.current === n ? close() : open(n));
+    b.addEventListener('click', () => { if (state.current && typingDraft()) return; state.current === n ? close() : open(n); });
     buttons[n] = b;
     return b;
   }
@@ -1100,17 +1116,18 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     pill.hidden = !active;
     pill.textContent = active ? active + '  ×' : '';
     const chips = $('model-chips');
+    // Das Feld „Neues Modell“ bleibt beim Abgleich stehen (sonst ginge die Tastatur zu)
     const prevInp = $('new-model');
-    const draft = prevInp ? prevInp.value : '';
-    const hadFocus = prevInp && document.activeElement === prevInp;
+    const keepForm = state.addingModel && state.canWrite && state.db && prevInp ? prevInp.form : null;
     const scrollX = chips.scrollLeft;
-    chips.replaceChildren();
+    [...chips.children].forEach(c => { if (c !== keepForm) c.remove(); });
+    const put = node => keepForm ? chips.insertBefore(node, keepForm) : chips.append(node);
     if (!state.db) {
-      chips.append(el('span', { class: 'hint' }, state.loaded ? 'Keine Daten verfügbar.' : 'Modelle werden geladen …'));
+      put(el('span', { class: 'hint' }, state.loaded ? 'Keine Daten verfügbar.' : 'Modelle werden geladen …'));
     } else {
-      if (!state.models.length) chips.append(el('span', { class: 'hint' }, 'Noch keine Modelle angelegt.'));
+      if (!state.models.length) put(el('span', { class: 'hint' }, 'Noch keine Modelle angelegt.'));
       for (const m of state.models) {
-        chips.append(el('button', {
+        put(el('button', {
           type: 'button', class: 'chip', 'aria-pressed': String(state.filterModel === m.nr),
           onclick: () => {
             state.filterModel = state.filterModel === m.nr ? null : m.nr;
@@ -1119,7 +1136,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
           },
         }, m.nr));
       }
-      chips.append(el('button', {
+      put(el('button', {
         type: 'button', class: 'chip belegt', 'aria-pressed': String(state.filterModel === BELEGT),
         onclick: () => {
           state.filterModel = state.filterModel === BELEGT ? null : BELEGT;
@@ -1129,15 +1146,17 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
       }, 'Belegt'));
       if (state.canWrite) {
         if (state.addingModel) {
-          const inp = el('input', { id: 'new-model', type: 'text', inputmode: 'numeric', placeholder: 'Nr.', 'aria-label': 'Neue Modellnummer', autocomplete: 'off' });
-          const form = el('form', { class: 'newmodel', onsubmit: e => { e.preventDefault(); addModel(inp.value); } },
-            inp, el('button', { type: 'submit', class: 'chip add' }, 'Anlegen'),
-            el('button', { type: 'button', class: 'chip add', onclick: () => { state.addingModel = false; renderFinder(); } }, 'Abbrechen'));
-          inp.value = draft;
-          chips.append(form);
-          if (!prevInp || hadFocus) setTimeout(() => inp.focus(), 0);
+          if (!keepForm) {
+            const inp = el('input', { id: 'new-model', type: 'text', inputmode: 'numeric', placeholder: 'Nr.', 'aria-label': 'Neue Modellnummer', autocomplete: 'off' });
+            chips.append(el('form', { class: 'newmodel', onsubmit: e => { e.preventDefault(); addModel(inp.value); } },
+              inp, el('button', { type: 'submit', class: 'chip add' }, 'Anlegen'),
+              el('button', { type: 'button', class: 'chip add', onclick: () => { state.addingModel = false; renderFinder(); } }, 'Abbrechen')));
+          }
         } else {
-          chips.append(el('button', { type: 'button', class: 'chip add', onclick: () => { state.addingModel = true; renderFinder(); } }, '+ Modell'));
+          chips.append(el('button', { type: 'button', class: 'chip add', onclick: () => {
+            state.addingModel = true; renderFinder();
+            const i = $('new-model'); if (i) i.focus();   // direkt im Antippen, damit die Tastatur aufgeht
+          } }, '+ Modell'));
         }
       }
     }
@@ -1301,7 +1320,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 
   // ---------- Gasse öffnen ----------
   function open(n) {
-    if (state.current !== n) state.armed = null;
+    if (state.current !== n) { state.armed = null; state.placing = null; }
     state.current = n;
     hideSheet('settings');
     showSheet('sheet');
@@ -1317,7 +1336,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     });
   }
   function close() {
-    state.current = null; state.armed = null;
+    state.current = null; state.armed = null; state.placing = null;
     hideSheet('sheet');
     $('floor').style.setProperty('--shift', '0px');
     render();
@@ -1342,77 +1361,150 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     $('next-n').textContent = i < SEQ.length - 1 ? label(SEQ[i + 1]) : '';
 
     const body = $('sheet-body');
-    const focusedId = document.activeElement && document.activeElement.id;
-    const drafts = {};
-    body.querySelectorAll('input').forEach(i => { drafts[i.id] = i.value; });
+    // Nicht alles neu bauen: Nur Teile, die sich geändert haben, werden ausgetauscht. So bleiben das Feld,
+    // in dem gerade getippt wird, und der Knopf unter dem Finger stehen, auch wenn ein anderes Handy
+    // gleichzeitig etwas einträgt (vorher ging dabei die Tastatur zu oder das Antippen verloren).
     const sameView = body.dataset.n === String(n);
-    body.dataset.n = String(n);
-    body.replaceChildren();
+    if (!sameView) { body.replaceChildren(); body.dataset.n = String(n); }
+    if (sheetHold) { sheetDirty = true; return; }   // Finger liegt gerade auf dem Fenster: kurz warten
 
     if (!state.db) {
-      body.append(el('div', { class: 'empty' }, 'Modelle und Chargen können gerade nicht geladen werden.'));
+      patch(body, [{ key: 'nodb', sig: '', build: () => el('div', { class: 'empty' }, 'Modelle und Chargen können gerade nicht geladen werden.') }]);
       return;
     }
 
     const ps = placementsIn(n);
-    if (!ps.length) body.append(el('div', { class: 'empty' }, isHalf(n)
+    const items = [];
+    if (!ps.length) items.push({ key: 'empty', sig: '', build: () => el('div', { class: 'empty' }, isHalf(n)
       ? 'Hier steht noch nichts. Trage ein Modell ein, wenn eine Gitterbox mittig auf Gasse ' + (n - 0.5) + ' und ' + (n + 0.5) + ' steht.'
-      : 'In dieser Gasse ist noch kein Modell eingetragen.'));
+      : 'In dieser Gasse ist noch kein Modell eingetragen.') });
 
     for (const p of ps) {
-      const rmKey = 'rm:' + p.id;
-      const card = el('div', { class: 'model' + (isBelegt(p.modell) ? ' belegt' : '') },
-        el('div', { class: 'model-head' },
-          isBelegt(p.modell) ? el('div', { class: 'nr' }, 'Belegt') : el('div', { class: 'nr' }, el('small', {}, 'Modell'), p.modell),
+      const rmKey = 'rm:' + p.id, belegt = isBelegt(p.modell), ch = p.chargen || [];
+      const parts = [{
+        key: 'head', sig: String(state.canWrite) + (state.armed === rmKey),
+        build: () => el('div', { class: 'model-head' },
+          belegt ? el('div', { class: 'nr' }, 'Belegt') : el('div', { class: 'nr' }, el('small', {}, 'Modell'), p.modell),
           state.canWrite && el('button', {
             type: 'button', class: 'linkbtn' + (state.armed === rmKey ? ' armed' : ''),
-            onclick: () => state.armed === rmKey ? removePlacement(p) : arm(rmKey),
-          }, state.armed === rmKey ? 'Wirklich entfernen?' : 'Entfernen')));
-      if (sameView) card.style.animation = 'none';
-      if (isBelegt(p.modell)) {
-        card.append(el('span', { class: 'hint' }, isHalf(n) ? 'Der Platz mittig auf beiden Gassen ist belegt.' : 'Diese Gasse ist als belegt markiert.'));
-        body.append(card);
-        continue;
+            onclick: () => state.armed === rmKey ? removePlacement(byId(p.id) || p) : arm(rmKey),
+          }, state.armed === rmKey ? 'Wirklich entfernen?' : 'Entfernen')),
+      }];
+      if (belegt) {
+        parts.push({ key: 'hint', sig: '', build: () => el('span', { class: 'hint' }, isHalf(n) ? 'Der Platz mittig auf beiden Gassen ist belegt.' : 'Diese Gasse ist als belegt markiert.') });
+      } else {
+        const armedC = ch.find(c => state.armed === 'ch:' + p.id + ':' + c);
+        parts.push({ key: 'list', sig: JSON.stringify([state.canWrite, ch, armedC || '']), build: () => chargenList(p) });
+        if (state.canWrite) parts.push({ key: 'form', sig: '', build: () => chargeForm(p) });
       }
-
-      const list = el('div', { class: 'chargen' });
-      const ch = p.chargen || [];
-      if (!ch.length) list.append(el('span', { class: 'none' }, 'Noch keine Charge eingetragen.'));
-      ch.forEach(c => {
-        const key = 'ch:' + p.id + ':' + c;
-        list.append(state.canWrite
-          ? el('button', {
-              type: 'button', class: 'charge' + (state.armed === key ? ' armed' : ''),
-              'aria-label': state.armed === key ? 'Charge ' + c + ' löschen' : 'Charge ' + c,
-              onclick: () => state.armed === key ? removeCharge(p, c) : arm(key),
-            }, c, state.armed === key ? ' · löschen?' : '')
-          : el('span', { class: 'charge' }, c));
+      items.push({
+        key: 'p:' + p.id, sig: '', kids: parts,
+        build: () => { const c = el('div', { class: 'model' + (belegt ? ' belegt' : '') }); if (sameView) c.style.animation = 'none'; return c; },
       });
-      card.append(list);
-
-      if (state.canWrite) {
-        const inpId = 'charge-' + p.id;
-        const inp = el('input', { id: inpId, type: 'text', placeholder: 'Charge eintragen', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': 'Charge für Modell ' + p.modell });
-        if (drafts[inpId]) inp.value = drafts[inpId];
-        card.append(el('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); addCharge(p, inp.value, inpId); } },
-          inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')));
-      }
-      body.append(card);
     }
 
     if (state.canWrite) {
       const here = new Set(ps.map(p => p.modell));
-      const free = state.models.filter(m => !here.has(m.nr));
-      const opts = free.map(m => el('button', { type: 'button', class: 'chip', onclick: () => addPlacement(n, m.nr) }, '+ ' + m.nr));
-      if (!here.has(BELEGT)) opts.push(el('button', { type: 'button', class: 'chip belegt', onclick: () => addPlacement(n, BELEGT) }, 'Belegt'));
-      if (opts.length) {
-        body.append(el('div', { class: 'place' },
-          el('div', { class: 'label' }, 'Modell ' + placeName(n) + ' stellen'),
-          el('div', { class: 'chips' }, opts)));
+      const free = state.models.filter(m => !here.has(m.nr)).map(m => m.nr);
+      const canBelegt = !here.has(BELEGT);
+      const nr = state.placing;
+      if (free.length || canBelegt || nr) {
+        const kids = [
+          { key: 'label', sig: '', build: () => el('div', { class: 'label' }, 'Modell ' + placeName(n) + ' stellen') },
+          { key: 'chips', sig: JSON.stringify([free, canBelegt, nr]), build: () => el('div', { class: 'chips' },
+            free.map(m => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(nr === m), onclick: () => startPlacing(m) }, '+ ' + m)),
+            canBelegt && el('button', { type: 'button', class: 'chip belegt', onclick: () => addBelegt(n) }, 'Belegt')) },
+        ];
+        if (nr) kids.push({ key: 'new:' + nr, sig: '', build: () => placeForm(n, nr) });
+        items.push({ key: 'place', sig: '', kids, build: () => el('div', { class: 'place' }) });
       }
     }
+    patch(body, items);
+  }
 
-    if (focusedId) { const f = $(focusedId); if (f) f.focus(); }
+  // Kinder eines Elements nach Schlüssel abgleichen: Gleiches bleibt stehen, Geändertes wird ersetzt
+  function patch(parent, items) {
+    const keys = new Set(items.map(it => it.key));
+    [...parent.children].forEach(c => { if (!keys.has(c.dataset.key)) c.remove(); });
+    items.forEach((it, i) => {
+      let node = [...parent.children].find(c => c.dataset.key === it.key);
+      if (node && !it.kids && node.dataset.sig !== it.sig) {
+        const fresh = it.build(); fresh.dataset.key = it.key; fresh.dataset.sig = it.sig;
+        node.replaceWith(fresh); node = fresh;
+      }
+      if (!node) { node = it.build(); node.dataset.key = it.key; node.dataset.sig = it.sig; }
+      if (it.kids) patch(node, it.kids);
+      if (parent.children[i] !== node) parent.insertBefore(node, parent.children[i] || null);
+    });
+  }
+  const byId = id => state.placements.find(p => p.id === id);
+  const cleanCharge = v => String(v || '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').trim();
+
+  function chargenList(p) {
+    const list = el('div', { class: 'chargen' });
+    const ch = p.chargen || [];
+    if (!ch.length) list.append(el('span', { class: 'none missing' }, 'Charge fehlt – bitte eintragen.'));
+    ch.forEach(c => {
+      const key = 'ch:' + p.id + ':' + c;
+      list.append(state.canWrite
+        ? el('button', {
+            type: 'button', class: 'charge' + (state.armed === key ? ' armed' : ''),
+            'aria-label': state.armed === key ? 'Charge ' + c + ' löschen' : 'Charge ' + c,
+            onclick: () => ch.length === 1 ? lastCharge() : state.armed === key ? removeCharge(byId(p.id) || p, c) : arm(key),
+          }, c, state.armed === key ? ' · löschen?' : '')
+        : el('span', { class: 'charge' }, c));
+    });
+    return list;
+  }
+  const lastCharge = () => toast('Ein Modell braucht mindestens eine Charge. Erst die richtige Charge eintragen, dann diese löschen – oder das ganze Modell entfernen.');
+  // Eingabe mit Hinweis „Bitte Charge eintragen“, wenn leer (nur Leerzeichen zählen nicht)
+  function chargeInput(id, label, onSave) {
+    const inp = el('input', { id, type: 'text', placeholder: 'Charge eintragen', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': label });
+    const need = el('div', { class: 'need', role: 'alert', hidden: true }, 'Bitte Charge eintragen');
+    inp.addEventListener('input', () => { need.hidden = true; inp.removeAttribute('aria-invalid'); });
+    const form = el('form', { class: 'addform', novalidate: true, onsubmit: e => {
+      e.preventDefault();
+      const c = cleanCharge(inp.value);
+      if (!c) { need.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+      onSave(c, inp);
+    } }, el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), need);
+    return form;
+  }
+  const chargeForm = p => chargeInput('charge-' + p.id, 'Charge für Modell ' + p.modell, (c, inp) => addCharge(p.id, c, inp));
+
+  // Modell stellen geht nur zusammen mit einer Charge
+  function startPlacing(nr) {
+    state.placing = state.placing === nr ? null : nr;
+    renderSheet();
+    const i = $('place-charge'); if (i) i.focus();   // direkt im Antippen, damit die Tastatur aufgeht
+  }
+  function placeForm(n, nr) {
+    const form = chargeInput('place-charge', 'Charge für Modell ' + nr, c => placeWithCharge(n, nr, c));
+    return el('div', { class: 'newplace' },
+      el('div', { class: 'nr' }, el('small', {}, 'Modell'), nr),
+      form,
+      el('button', { type: 'button', class: 'linkbtn', onclick: () => { state.placing = null; renderSheet(); } }, 'Abbrechen'));
+  }
+
+  // Solange ein Finger auf dem Fenster liegt, wird es nicht umgebaut (sonst geht das Antippen verloren)
+  let sheetHold = false, sheetDirty = false, holdTimer = 0;
+  function releaseSheet() {
+    clearTimeout(holdTimer);
+    if (!sheetHold) return;
+    sheetHold = false;
+    if (sheetDirty) { sheetDirty = false; setTimeout(renderSheet, 0); }
+  }
+  $('sheet').addEventListener('pointerdown', () => { sheetHold = true; clearTimeout(holdTimer); holdTimer = setTimeout(releaseSheet, 2500); });
+  $('sheet').addEventListener('pointerup', () => { clearTimeout(holdTimer); holdTimer = setTimeout(releaseSheet, 500); });
+  $('sheet').addEventListener('pointercancel', releaseSheet);
+  $('sheet').addEventListener('click', releaseSheet, true);
+  // Halb getippte Charge: Antippen des Plans schließt erst nur die Tastatur, statt das Fenster zu wechseln
+  let draftBlur = 0;
+  $('sheet').addEventListener('focusout', e => { if (e.target.tagName === 'INPUT' && e.target.value.trim()) draftBlur = Date.now(); });
+  function typingDraft() {
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && $('sheet').contains(a) && a.value.trim()) { a.blur(); return true; }
+    return Date.now() - draftBlur < 400;
   }
 
   function arm(key) { state.armed = key; renderSheet(); }
@@ -1489,17 +1581,36 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     try {
       await state.db.collection('models').doc(nr).set({ nr, pos });
       logChange({ a: 'model', m: nr });
-      state.addingModel = false;
+      state.addingModel = false; renderFinder();
       toast('Modell ' + nr + ' angelegt.');
     } catch (e) { fail(e); }
   }
   // Verlauf: Änderungen melden; die App mit gemeinsamem Speicher legt sie verschlüsselt ab
   const logChange = entry => { try { if (window.__gassenplanLog) window.__gassenplanLog(entry); } catch (_) {} };
 
-  async function addPlacement(g, nr) {
+  // „Belegt“ ist kein Modell und braucht keine Charge
+  async function addBelegt(g) {
     try {
-      await state.db.collection('belegung').doc(pid(g, nr)).set({ gasse: g, modell: nr, chargen: [], ts: Date.now() });
-      logChange({ a: 'add', g, m: nr });
+      await state.db.collection('belegung').doc(pid(g, BELEGT)).set({ gasse: g, modell: BELEGT, chargen: [], ts: Date.now() });
+      logChange({ a: 'add', g, m: BELEGT });
+    } catch (e) { fail(e); }
+  }
+  // Ein Modell wird nur zusammen mit seiner ersten Charge gestellt
+  async function placeWithCharge(g, nr, c) {
+    c = cleanCharge(c);
+    if (!c || isBelegt(nr)) return;
+    const old = byId(pid(g, nr));   // inzwischen von einem anderen Handy gestellt?
+    state.placing = null;
+    try {
+      if (old) {
+        if (!old.chargen.includes(c)) await state.db.collection('belegung').doc(old.id).update({ chargen: old.chargen.concat(c), ts: Date.now() });
+        logChange({ a: 'ch+', g, m: nr, c });
+      } else {
+        await state.db.collection('belegung').doc(pid(g, nr)).set({ gasse: g, modell: nr, chargen: [c], ts: Date.now() });
+        logChange({ a: 'add', g, m: nr, c });
+      }
+      renderSheet();
+      toast('Modell ' + nr + ' mit Charge ' + c + ' eingetragen.');
     } catch (e) { fail(e); }
   }
   async function removePlacement(p) {
@@ -1507,21 +1618,25 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     try { await state.db.collection('belegung').doc(p.id).delete(); logChange({ a: 'del', g: p.gasse, m: p.modell, c: p.chargen || [] }); toast(isBelegt(p.modell) ? 'Belegt ' + placeName(p.gasse) + ' entfernt.' : 'Modell ' + p.modell + ' ' + placeName(p.gasse) + ' entfernt.'); }
     catch (e) { fail(e); }
   }
-  async function addCharge(p, raw, inpId) {
-    const c = String(raw || '').trim();
-    if (!c) return;
+  async function addCharge(id, raw, inp) {
+    const p = byId(id);
+    const c = cleanCharge(raw);
+    if (!p || !c) return;
     const ch = (p.chargen || []).slice();
     if (ch.includes(c)) { toast('Charge ' + c + ' ist schon eingetragen.'); return; }
     ch.push(c);
     try {
       await state.db.collection('belegung').doc(p.id).update({ chargen: ch, ts: Date.now() });
       logChange({ a: 'ch+', g: p.gasse, m: p.modell, c });
-      const i = $(inpId); if (i) { i.value = ''; i.focus(); }
+      if (inp) { inp.value = ''; inp.focus(); }
     } catch (e) { fail(e); }
   }
   async function removeCharge(p, c) {
     state.armed = null;
     const ch = (p.chargen || []).filter(x => x !== c);
+    if (!isBelegt(p.modell) && !ch.length) {
+      renderSheet(); lastCharge(); return;
+    }
     try { await state.db.collection('belegung').doc(p.id).update({ chargen: ch, ts: Date.now() }); logChange({ a: 'ch-', g: p.gasse, m: p.modell, c }); }
     catch (e) { fail(e); }
   }
