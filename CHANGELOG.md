@@ -6,6 +6,15 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.06 · Alpha · 10.12.2026
+- Umlagern: Modell samt Chargen per „Verschieben“ in eine andere Gasse (oder mittig) bringen
+- „Rückgängig“ nach Löschen, Charge löschen und Verschieben (5 Sekunden)
+- Vorschläge beim Tippen der Charge (zuletzt auf diesem Handy eingetragen, gleiche Modelle im Plan)
+- Charge mit anderem Format als 5 Ziffern: Rückfrage, „Trotzdem eintragen“ möglich
+- Hinweis oben, wenn seit 15 Minuten kein Abgleich geklappt hat
+- Freier Zwischenplatz („+“) leichter zu treffen; im Querformat Hinweis „Bitte Handy hochkant halten“
+- Stil-Zettel mit festen Werten fürs Aussehen (docs/STIL.md)
+
 ## 3.05 · Alpha · 10.12.2026
 - Fehler behoben: Schnelles Doppeltippen auf „Entfernen“ oder eine Charge hat sofort gelöscht, ohne dass man „Wirklich entfernen?“ sehen konnte
 

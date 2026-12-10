@@ -31,6 +31,7 @@ async function add(p, n, m, c) {
   // Modell nur mit Charge (ab 3.02)
   await p.getByRole('button', { name: '+ ' + m }).click();
   await p.fill('#place-charge', c || 'T-1'); await p.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click();
+  { const t = p.locator('.fmtwarn:not([hidden]) .btn.primary'); if (await t.count()) await t.click(); }
   await p.click('#close'); await p.waitForTimeout(400);
 }
 async function settings(p, on) { if (on) { await p.click('#open-settings'); } else { await p.click('#close-settings'); } await p.waitForTimeout(420); }

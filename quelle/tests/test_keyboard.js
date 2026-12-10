@@ -33,9 +33,9 @@ const PHONES = [
     let a = await visible('#place-charge', ph.kb), b = await visible('.newplace button[type=submit]', ph.kb), c = await visible('#sheet-h', ph.kb);
     check(ph.name + ': leere Gasse, Charge-Feld fürs neue Modell sichtbar', a === true && b === true, [a, b].join(' / '));
     check(ph.name + ': … Gassennummer oben bleibt sichtbar', c === true, c);
-    await p.fill('#place-charge', 'K-1'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(300); await kbOff();
+    await p.fill('#place-charge', '10001'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(300); await kbOff();
     // Gasse mit mehreren Modellen: Charge zum untersten Modell
-    for (const m of ['855', '793']) { await p.getByRole('button', { name: '+ ' + m }).click(); await p.fill('#place-charge', 'K-' + m); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(300); }
+    for (const m of ['855', '793']) { await p.getByRole('button', { name: '+ ' + m }).click(); await p.fill('#place-charge', '2' + m + '0'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(300); }
     await kbOff();
     await typeIn('#charge-g21_793');
     a = await visible('#charge-g21_793', ph.kb); b = await visible('form:has(#charge-g21_793) button', ph.kb);

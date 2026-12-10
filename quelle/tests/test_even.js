@@ -8,7 +8,7 @@ const { chromium } = require(require('child_process').execSync('npm root -g').to
   const heights = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.g:not(.half)')].map(b => Math.round(b.getBoundingClientRect().height)))]);
   console.log('Höhen vorher:', await heights());
   const open = async name => { await page.getByRole('button', { name }).first().click(); };
-  const add = async (m, c) => { await page.getByRole('button', { name: '+ ' + m }).click(); await page.fill('#place-charge', c || 'T-1'); await page.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click(); };
+  const add = async (m, c) => { await page.getByRole('button', { name: '+ ' + m }).click(); await page.fill('#place-charge', c || 'T-1'); await page.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click(); const t = page.locator('.fmtwarn:not([hidden]) .btn.primary'); if (await t.count()) await t.click(); };
   await open(/^Zwischen Gasse 4 und 5/); await add('091', '11870'); await add('092', '11902'); await page.click('#close');
   await open(/^Gasse 4,/); await add('854', 'A55, A56'); await add('855', '7781'); await page.click('#close');
   await open(/^Gasse 5,/); await add('793', 'C-777'); await page.click('#close');

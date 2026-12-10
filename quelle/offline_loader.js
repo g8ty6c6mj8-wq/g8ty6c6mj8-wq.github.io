@@ -212,6 +212,7 @@
       }
       if (!done) throw { userMessage: 'Mehrere Handys speichern gerade gleichzeitig. Es wird gleich erneut versucht.' };
       mem.syncedOnce = true;
+      mem.lastSync = Date.now();
       if ((mem.rev || 0) === rev) mem.pending = false;
       saveStore();
       sync.last = Date.now();
@@ -265,7 +266,28 @@
     line.classList.toggle('bad', bad);
     line.classList.toggle('busy', !!sync.busy);
     line.title = long;
+    renderStale();
   }
+
+  // Hinweis, wenn länger kein Abgleich geklappt hat (nur auf verbundenen Handys)
+  const STALE_MIN = 15, startedAt = Date.now();
+  function renderStale() {
+    const box = $('stale');
+    if (!box) return;
+    const last = (mem && mem.lastSync) || startedAt;
+    const age = Date.now() - last;
+    const show = !!token && !!mem && !mem.blocked && age > STALE_MIN * 60000 && (!sync.busy || !box.hidden);
+    if (show) {
+      const m = Math.floor(age / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+      const since = d ? d + (d === 1 ? ' Tag' : ' Tagen') : h ? h + (h === 1 ? ' Stunde' : ' Stunden') : m + ' Minuten';
+      $('stale-text').textContent = 'Seit ' + since + ' kein Abgleich. Der Stand ist vielleicht nicht aktuell.';
+    }
+    if (box.hidden === !show) return;
+    box.hidden = !show;
+    window.dispatchEvent(new Event('resize'));   // Plan an die neue Höhe anpassen
+  }
+  if ($('stale-now')) $('stale-now').addEventListener('click', () => { sync.error = ''; syncNow(); });
+  setInterval(renderStale, 30000);
 
   $('sync-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -400,6 +422,7 @@
       case 'del': return (x.m === BELEGT ? 'Belegt entfernt ' + where(x.g) : what + ' ' + where(x.g) + ' entfernt') + (x.c && x.c.length ? ' (Chargen ' + x.c.join(', ') + ')' : '');
       case 'ch+': return 'Charge ' + x.c + ' eingetragen · ' + what + ' ' + where(x.g);
       case 'ch-': return 'Charge ' + x.c + ' entfernt · ' + what + ' ' + where(x.g);
+      case 'mv': return what + ' umgelagert: ' + (isHalf(x.g) ? 'mittig ' + label(x.g) : 'Gasse ' + x.g) + ' → ' + (isHalf(x.to) ? 'mittig ' + label(x.to) : 'Gasse ' + x.to) + (x.c && x.c.length ? ' (Chargen ' + x.c.join(', ') + ')' : '');
       case 'model': return 'Modell ' + x.m + ' angelegt';
       default: return 'Änderung';
     }

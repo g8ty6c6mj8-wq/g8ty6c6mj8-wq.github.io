@@ -22,5 +22,7 @@ Gilt für alle Änderungen, die auf die Handys gehen. Sprache in App und Texten:
 Räume: 1 Knorr-Ansicht (dieser Plan), 2 Versand Mechanik, 3 Versand Fort-Knox (beide in Bearbeitung,
 eigene Modelle und Regeln folgen).
 
+Aussehen: Farben, Schriftgrößen, Tippflächen und Abstände stehen in `docs/STIL.md`; neue Teile halten sich daran.
+
 Nicht ändern ohne Rückfrage: Zählung der Gassen (rechts 1–19 von vorne nach hinten, links 20–31 zurück),
 Eingang bei 19/20, gleiche Dicke aller Gassen, Modelle und Chargen nie abschneiden.

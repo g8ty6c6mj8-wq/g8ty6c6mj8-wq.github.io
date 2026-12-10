@@ -326,7 +326,12 @@ button, input { font: inherit; color: inherit; }
 }
 .side.right .g.half.free { right: 6px; }
 .side.left .g.half.free { left: 6px; }
-.g.half.free::before { content: ""; position: absolute; inset: -8px -12px; }
+/* Tippfläche größer als der Punkt: etwa 44 Pixel breit am Bildschirm (der Plan ist ggf. verkleinert),
+   in der Höhe höchstens 40 % einer Gasse, damit die Gasse selbst gut antippbar bleibt */
+.g.half.free::before {
+  content: ""; position: absolute;
+  inset: calc(7px - min(22px / var(--fit, 1), var(--row, 40px) * .4)) calc(7px - 24px / var(--fit, 1));
+}
 .g.half.free::after { content: "+"; font-size: 11px; line-height: 1; font-weight: 700; color: var(--muted); }
 .g.half.free > * { display: none; }
 .g.half.free:active { transform: translateY(-50%) scale(.85); }
@@ -467,6 +472,32 @@ button, input { font: inherit; color: inherit; }
 button, .g { touch-action: manipulation; }
 .fab { touch-action: none; }
 .addform { display: flex; flex-direction: column; gap: 6px; }
+/* Vorschläge beim Tippen (V2) */
+.sugg { display: flex; flex-direction: column; gap: 6px; }
+.sugg .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sugg .chip { min-height: 38px; font-size: 15px; }
+.sugg .chip b { font-weight: 700; }
+/* Prüfung des Formats (F3) */
+.fmtwarn {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4;
+  background: color-mix(in srgb, #f2b705 14%, var(--surface)); border: 1px solid color-mix(in srgb, #f2b705 55%, var(--line));
+}
+.fmtwarn[hidden] { display: none; }
+.fmtwarn .addrow .btn { flex: 1; padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+/* Umlagern (V1) */
+.model-head .acts { display: flex; gap: 4px; align-items: center; }
+.linkbtn.on { color: var(--ink); }
+.movebox { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.mvgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.mvgrid.half { grid-template-columns: repeat(5, 1fr); }
+.mv {
+  height: 42px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface);
+  font-family: var(--f-sign); font-weight: 700; font-size: 18px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.mv.half { font-size: 15px; }
+.mv:disabled { opacity: .35; cursor: default; }
+.mv:active:not(:disabled) { background: var(--mark); border-color: var(--mark); }
+.movebox .linkbtn { align-self: flex-start; padding-inline: 0; }
 .need { font-size: 13px; font-weight: 600; color: var(--danger); }
 .chargen .none.missing { color: var(--danger); font-weight: 600; }
 .newplace {
@@ -742,6 +773,27 @@ body.room-other .search-btn { visibility: hidden; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes drop { from { opacity: 0; transform: translate(-50%, -10px); } }
+/* Meldung mit „Rückgängig“ (F1) */
+.toast.act { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 16px; overflow: hidden; width: max-content; }
+.toast .undo { border: 0; background: transparent; color: var(--mark); font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 10px; cursor: pointer; white-space: nowrap; }
+.toast .tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--mark); transform-origin: left; animation: tbar 5s linear forwards; }
+@keyframes tbar { to { transform: scaleX(0); } }
+/* Querformat am Handy: Hinweis (D3) */
+.turn { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .turn { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; text-align: center; background: var(--bg); padding: 20px; }
+  .turn b { display: block; font-family: var(--f-sign); font-size: 26px; margin-top: 10px; }
+  .turn span { color: var(--muted); }
+}
+/* Hinweis bei langer Zeit ohne Abgleich (N5) */
+.stale {
+  display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin: 0 0 8px;
+  padding: 8px 8px 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.3;
+  background: color-mix(in srgb, #f2b705 16%, var(--surface)); border: 1px solid color-mix(in srgb, #f2b705 60%, var(--line));
+}
+.stale[hidden] { display: none; }
+.stale span { flex: 1; }
+.stale .btn { height: 36px; padding-inline: 12px; font-size: 14px; white-space: nowrap; }
 @keyframes pop { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: none; } }
 @keyframes flash { from { background-color: var(--flash); } }
 @keyframes glow { from { box-shadow: 0 0 0 6px color-mix(in srgb, var(--seam-line) 40%, transparent); } }
@@ -768,6 +820,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 </div>
 
 <div class="wrap">
+  <div class="stale" id="stale" hidden role="status"><span id="stale-text"></span><button type="button" class="btn" id="stale-now">Jetzt abgleichen</button></div>
   <div class="notice" id="notice" hidden></div>
 
 
@@ -905,7 +958,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         <ul>
           <li>Gespeichert werden nur Lagerangaben: Gasse, Modell, Charge und der Zeitpunkt der Änderung. Namen oder Benutzerkonten werden nicht erfasst.</li>
           <li>Änderungen an Einträgen werden mit Datum und Uhrzeit protokolliert, ohne Namen. Einsehen kann dieses Protokoll nur eine berechtigte Person. Einträge im Protokoll werden nach 90 Tagen gelöscht.</li>
-          <li>Auf dem Handy speichert die App nur, was für den Betrieb nötig ist: den aktuellen Stand und den Zugangsschlüssel. Es gibt kein Tracking und keine Werbung.</li>
+          <li>Auf dem Handy speichert die App nur, was für den Betrieb nötig ist: den aktuellen Stand, zuletzt eingetragene Chargen (für Vorschläge beim Tippen, nach 30 Tagen gelöscht) und den Zugangsschlüssel. Es gibt kein Tracking und keine Werbung.</li>
         </ul>
       </section>
     </div>
@@ -913,11 +966,12 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="turn" aria-hidden="true"><div><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="8" width="24" height="44" rx="5"/><path d="M29 46h6"/><path d="M52 22a22 22 0 0 1-2 22"/><path d="M47 40l3 4 4-3"/></svg><b>Bitte Handy hochkant halten</b><span>Der Gassenplan ist fürs Hochformat gemacht.</span></div></div>
 
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.05', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.06', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -929,10 +983,12 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.05', from: '3.04',
+    version: '3.06', from: '3.05',
     items: [
-      ['Kein Löschen aus Versehen', 'Ein schnelles Doppeltippen auf „Entfernen“ oder eine Charge löscht nicht mehr sofort. Zum Löschen zweimal in Ruhe tippen.'],
-      ['Zur Erinnerung: Tastatur', 'Seit Version 3.04 rutscht das Fenster beim Tippen über die Tastatur. Du siehst immer, was du tippst, und den Knopf „Eintragen“.'],
+      ['Umlagern', 'Bei jedem Modell gibt es jetzt „Verschieben“: Zielgasse antippen, fertig. Die Chargen ziehen mit, nichts muss neu getippt werden.'],
+      ['Rückgängig', 'Nach dem Löschen oder Verschieben erscheint oben 5 Sekunden lang „Rückgängig“. Ein Tipp, und alles ist wieder da.'],
+      ['Schneller eintragen', 'Beim Tippen schlägt die App passende Chargen vor. Hat eine Charge nicht 5 Ziffern, fragt sie kurz nach („Trotzdem eintragen“ geht weiterhin).'],
+      ['Immer aktuell', 'Klappt der Abgleich länger nicht, erscheint oben ein Hinweis. Außerdem ist das kleine „+“ zwischen zwei Gassen leichter zu treffen.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -985,7 +1041,9 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     filterModel: null,
     query: '',
     addingModel: false,
-    placing: null,     // Modell, für das gerade die erste Charge eingegeben wird
+    placing: null,
+    moving: null,      // Eintrag, für den gerade die Zielgasse gewählt wird
+    moveHalf: false,     // Modell, für das gerade die erste Charge eingegeben wird
     armed: null,       // Schlüssel des Elements, das auf die zweite Bestätigung wartet
   };
 
@@ -1003,14 +1061,20 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   }
 
   let toastTimer;
-  function toast(msg) {
+  // act = { label, run }: Meldung mit Knopf (z. B. „Rückgängig“), bleibt 5 Sekunden stehen
+  function toast(msg, act) {
     const t = $('toast');
     t.hidden = true;
-    t.textContent = msg;
+    t.classList.toggle('act', !!act);
+    if (act) {
+      t.replaceChildren(el('span', {}, msg),
+        el('button', { type: 'button', class: 'undo', onclick: () => { clearTimeout(toastTimer); t.hidden = true; act.run(); } }, act.label),
+        el('i', { class: 'tbar', 'aria-hidden': 'true' }));
+    } else t.textContent = msg;
     void t.offsetWidth;   // Animation neu starten
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+    toastTimer = setTimeout(() => { t.hidden = true; }, act ? 5000 : 2600);
   }
 
   // Plätze: ganze Zahlen sind Gassen, x.5 ist der Zwischenplatz zwischen x und x+1 (nur auf derselben Seite)
@@ -1330,7 +1394,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 
   // ---------- Gasse öffnen ----------
   function open(n) {
-    if (state.current !== n) { state.armed = null; state.placing = null; }
+    if (state.current !== n) { state.armed = null; state.placing = null; state.moving = null; state.moveHalf = false; }
     state.current = n;
     hideSheet('settings');
     showSheet('sheet');
@@ -1346,7 +1410,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     });
   }
   function close() {
-    state.current = null; state.armed = null; state.placing = null;
+    state.current = null; state.armed = null; state.placing = null; state.moving = null; state.moveHalf = false;
     hideSheet('sheet');
     $('floor').style.setProperty('--shift', '0px');
     render();
@@ -1392,14 +1456,20 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     for (const p of ps) {
       const rmKey = 'rm:' + p.id, belegt = isBelegt(p.modell), ch = p.chargen || [];
       const parts = [{
-        key: 'head', sig: String(state.canWrite) + (state.armed === rmKey),
+        key: 'head', sig: String(state.canWrite) + (state.armed === rmKey) + (state.moving === p.id),
         build: () => el('div', { class: 'model-head' },
           belegt ? el('div', { class: 'nr' }, 'Belegt') : el('div', { class: 'nr' }, el('small', {}, 'Modell'), p.modell),
-          state.canWrite && el('button', {
-            type: 'button', class: 'linkbtn' + (state.armed === rmKey ? ' armed' : ''),
-            onclick: () => state.armed === rmKey ? confirmed() && removePlacement(byId(p.id) || p) : arm(rmKey),
-          }, state.armed === rmKey ? 'Wirklich entfernen?' : 'Entfernen')),
+          state.canWrite && el('div', { class: 'acts' },
+            el('button', {
+              type: 'button', class: 'linkbtn' + (state.moving === p.id ? ' on' : ''), 'aria-pressed': String(state.moving === p.id),
+              onclick: () => { state.moving = state.moving === p.id ? null : p.id; state.moveHalf = false; state.armed = null; renderSheet(); },
+            }, 'Verschieben'),
+            el('button', {
+              type: 'button', class: 'linkbtn' + (state.armed === rmKey ? ' armed' : ''),
+              onclick: () => state.armed === rmKey ? confirmed() && removePlacement(byId(p.id) || p) : arm(rmKey),
+            }, state.armed === rmKey ? 'Wirklich entfernen?' : 'Entfernen'))),
       }];
+      if (state.canWrite && state.moving === p.id) parts.push({ key: 'move', sig: String(state.moveHalf) + (p.chargen || []).length, build: () => movePicker(p) });
       if (belegt) {
         parts.push({ key: 'hint', sig: '', build: () => el('span', { class: 'hint' }, isHalf(n) ? 'Der Platz mittig auf beiden Gassen ist belegt.' : 'Diese Gasse ist als belegt markiert.') });
       } else {
@@ -1407,6 +1477,9 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         parts.push({ key: 'list', sig: JSON.stringify([state.canWrite, ch, armedC || '']), build: () => chargenList(p) });
         if (state.canWrite) parts.push({ key: 'form', sig: '', build: () => chargeForm(p) });
       }
+      // Auswahl der Zielgasse direkt unter dem Kopf
+      const mi = parts.findIndex(x => x.key === 'move');
+      if (mi > 1) parts.splice(1, 0, parts.splice(mi, 1)[0]);
       items.push({
         key: 'p:' + p.id, sig: '', kids: parts,
         build: () => { const c = el('div', { class: 'model' + (belegt ? ' belegt' : '') }); if (sameView) c.style.animation = 'none'; return c; },
@@ -1466,20 +1539,89 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     });
     return list;
   }
-  // Eingabe mit Hinweis „Bitte Charge eintragen“, wenn leer (nur Leerzeichen zählen nicht)
-  function chargeInput(id, label, onSave) {
+  // Zuletzt eingetragene Chargen je Modell (nur auf diesem Handy, für Vorschläge; nach 30 Tagen weg)
+  const RECENT_KEY = 'gassenplan-chargen-zuletzt', RECENT_DAYS = 30;
+  function readRecent() {
+    let r = {};
+    try { r = JSON.parse(localStorage.getItem(RECENT_KEY)) || {}; } catch (_) {}
+    const cut = Date.now() - RECENT_DAYS * 864e5;
+    for (const k in r) { r[k] = (Array.isArray(r[k]) ? r[k] : []).filter(x => x && x.t > cut); if (!r[k].length) delete r[k]; }
+    return r;
+  }
+  function rememberCharge(nr, c) {
+    if (!nr || isBelegt(nr)) return;
+    const r = readRecent();
+    r[nr] = [{ c, t: Date.now() }].concat((r[nr] || []).filter(x => x.c !== c)).slice(0, 30);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (_) {}
+  }
+  function suggestions(nr, q, have) {
+    if (!nr || isBelegt(nr)) return [];
+    const recent = (readRecent()[nr] || []).map(x => x.c).filter(c => !have.includes(c));
+    if (!q) return recent.slice(0, 3);
+    const inPlan = state.placements.filter(p => p.modell === nr).flatMap(p => p.chargen || []);
+    return [...new Set(recent.concat(inPlan))].filter(c => c !== q && !have.includes(c) && c.startsWith(q)).slice(0, 4);
+  }
+  // Eine Charge hat 5 Ziffern. Anderes wird nach Rückfrage trotzdem angenommen (Ausnahmen).
+  const CHARGE_FORMAT = /^\d{5}$/;
+
+  // Eingabe mit Hinweis „Bitte Charge eintragen“ (leer, nur Leerzeichen zählt nicht),
+  // Vorschlägen beim Tippen und Rückfrage, wenn die Charge nicht 5 Ziffern hat
+  function chargeInput(id, label, onSave, nr, have = () => []) {
     const inp = el('input', { id, type: 'text', placeholder: 'Charge eintragen', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': label });
     const need = el('div', { class: 'need', role: 'alert', hidden: true }, 'Bitte Charge eintragen');
-    inp.addEventListener('input', () => { need.hidden = true; inp.removeAttribute('aria-invalid'); });
-    const form = el('form', { class: 'addform', novalidate: true, onsubmit: e => {
-      e.preventDefault();
-      const c = cleanCharge(inp.value);
+    const warn = el('div', { class: 'fmtwarn', role: 'alert', hidden: true });
+    const sugg = el('div', { class: 'sugg', hidden: true });
+    const reset = () => { need.hidden = true; warn.hidden = true; inp.removeAttribute('aria-invalid'); };
+    const save = c => { reset(); sugg.hidden = true; onSave(c, inp); };
+    const check = c => {
       if (!c) { need.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
-      onSave(c, inp);
-    } }, el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), need);
-    return form;
+      if (!CHARGE_FORMAT.test(c)) {
+        warn.replaceChildren(
+          el('div', {}, 'Eine Charge hat 5 Ziffern, z. B. 27431. Bitte „', el('b', {}, c), '“ prüfen.'),
+          el('div', { class: 'addrow' },
+            el('button', { type: 'button', class: 'btn', onclick: () => { reset(); inp.focus(); } }, 'Korrigieren'),
+            el('button', { type: 'button', class: 'btn primary', onclick: () => save(c) }, 'Trotzdem eintragen')));
+        warn.hidden = false; sugg.hidden = true; inp.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      save(c);
+    };
+    const showSugg = () => {
+      const q = cleanCharge(inp.value);
+      const list = document.activeElement === inp && warn.hidden ? suggestions(nr, q, have()) : [];
+      sugg.replaceChildren(
+        el('div', { class: 'label' }, q ? 'Vorschläge' : 'Zuletzt bei Modell ' + nr),
+        el('div', { class: 'chips' }, list.map(c => el('button', {
+          type: 'button', class: 'chip', onmousedown: e => e.preventDefault(),   // Tastatur bleibt offen
+          onclick: () => { inp.value = c; check(c); },
+        }, q ? [q, el('b', {}, c.slice(q.length))] : c))));
+      sugg.hidden = !list.length;
+    };
+    inp.addEventListener('input', () => { reset(); showSugg(); });
+    inp.addEventListener('focus', showSugg);
+    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) sugg.hidden = true; }, 200));
+    return el('form', { class: 'addform', novalidate: true, onsubmit: e => { e.preventDefault(); check(cleanCharge(inp.value)); } },
+      el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), need, warn, sugg);
   }
-  const chargeForm = p => chargeInput('charge-' + p.id, 'Charge für Modell ' + p.modell, (c, inp) => addCharge(p.id, c, inp));
+  const chargeForm = p => chargeInput('charge-' + p.id, 'Charge für Modell ' + p.modell, (c, inp) => addCharge(p.id, c, inp),
+    p.modell, () => (byId(p.id) || p).chargen || []);
+
+  // Umlagern: Zielgasse antippen, die Chargen ziehen mit
+  function movePicker(p) {
+    const btn = g => el('button', {
+      type: 'button', class: 'mv' + (isHalf(g) ? ' half' : ''), disabled: g === p.gasse,
+      'aria-label': isHalf(g) ? 'Nach mittig ' + label(g) : 'Nach Gasse ' + g, onclick: () => moveTo(p.id, g),
+    }, label(g));
+    const cnt = (p.chargen || []).length;
+    return el('div', { class: 'movebox' },
+      el('div', { class: 'label' }, (isBelegt(p.modell) ? 'Belegt' : 'Modell ' + p.modell) + ' verschieben nach …'),
+      cnt ? el('span', { class: 'hint' }, cnt === 1 ? 'Die Charge zieht mit.' : 'Alle ' + cnt + ' Chargen ziehen mit.') : null,
+      el('div', { class: 'mvgrid' }, SEQ.filter(g => !isHalf(g)).map(btn)),
+      state.moveHalf
+        ? [el('div', { class: 'label' }, 'Mittig zwischen zwei Gassen'), el('div', { class: 'mvgrid half' }, SEQ.filter(isHalf).map(btn))]
+        : el('button', { type: 'button', class: 'linkbtn', onclick: () => { state.moveHalf = true; renderSheet(); } }, 'Mittig zwischen zwei Gassen …'),
+      el('button', { type: 'button', class: 'btn', onclick: () => { state.moving = null; state.moveHalf = false; renderSheet(); } }, 'Abbrechen'));
+  }
 
   // Modell stellen geht nur zusammen mit einer Charge
   function startPlacing(nr) {
@@ -1488,7 +1630,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const i = $('place-charge'); if (i) i.focus();   // direkt im Antippen, damit die Tastatur aufgeht
   }
   function placeForm(n, nr) {
-    const form = chargeInput('place-charge', 'Charge für Modell ' + nr, c => placeWithCharge(n, nr, c));
+    const form = chargeInput('place-charge', 'Charge für Modell ' + nr, c => placeWithCharge(n, nr, c), nr, () => (byId(pid(n, nr)) || {}).chargen || []);
     return el('div', { class: 'newplace' },
       el('div', { class: 'nr' }, el('small', {}, 'Modell'), nr),
       form,
@@ -1648,14 +1790,56 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         await state.db.collection('belegung').doc(pid(g, nr)).set({ gasse: g, modell: nr, chargen: [c], ts: Date.now() });
         logChange({ a: 'add', g, m: nr, c });
       }
+      rememberCharge(nr, c);
       renderSheet();
       toast('Modell ' + nr + ' mit Charge ' + c + ' eingetragen.');
     } catch (e) { fail(e); }
   }
+  const belegungDoc = id => state.db.collection('belegung').doc(id);
   async function removePlacement(p) {
     state.armed = null;
-    try { await state.db.collection('belegung').doc(p.id).delete(); logChange({ a: 'del', g: p.gasse, m: p.modell, c: p.chargen || [] }); toast(isBelegt(p.modell) ? 'Belegt ' + placeName(p.gasse) + ' entfernt.' : 'Modell ' + p.modell + ' ' + placeName(p.gasse) + ' entfernt.'); }
-    catch (e) { fail(e); }
+    const keep = { gasse: p.gasse, modell: p.modell, chargen: (p.chargen || []).slice() };
+    try {
+      await belegungDoc(p.id).delete();
+      logChange({ a: 'del', g: p.gasse, m: p.modell, c: keep.chargen });
+      toast(isBelegt(p.modell) ? 'Belegt ' + placeName(p.gasse) + ' entfernt.' : 'Modell ' + p.modell + ' ' + placeName(p.gasse) + ' entfernt.',
+        { label: 'Rückgängig', run: () => restorePlacement(keep) });
+    } catch (e) { fail(e); }
+  }
+  // Rückgängig: Eintrag samt Chargen zurück (steht dort inzwischen dasselbe Modell, werden die Chargen ergänzt)
+  async function restorePlacement(k) {
+    const cur = byId(pid(k.gasse, k.modell));
+    try {
+      if (cur) await belegungDoc(cur.id).update({ chargen: [...new Set(cur.chargen.concat(k.chargen))], ts: Date.now() });
+      else await belegungDoc(pid(k.gasse, k.modell)).set({ gasse: k.gasse, modell: k.modell, chargen: k.chargen.slice(), ts: Date.now() });
+      logChange(Object.assign({ a: 'add', g: k.gasse, m: k.modell }, k.chargen.length ? { c: k.chargen.join(', ') } : {}));
+      toast('Wiederhergestellt.');
+    } catch (e) { fail(e); }
+  }
+  async function moveTo(id, g) {
+    const p = byId(id);
+    if (!p || g === p.gasse || !validG(g)) return;
+    state.moving = null; state.moveHalf = false;
+    const src = { gasse: p.gasse, modell: p.modell, chargen: (p.chargen || []).slice() };
+    const t = byId(pid(g, p.modell)), tBefore = t ? t.chargen.slice() : null;
+    try {
+      if (t) await belegungDoc(t.id).update({ chargen: [...new Set(t.chargen.concat(src.chargen))], ts: Date.now() });
+      else await belegungDoc(pid(g, p.modell)).set({ gasse: g, modell: p.modell, chargen: src.chargen.slice(), ts: Date.now() });
+      await belegungDoc(p.id).delete();
+      logChange({ a: 'mv', g: src.gasse, to: g, m: src.modell, c: src.chargen });
+      toast((isBelegt(src.modell) ? 'Belegt' : 'Modell ' + src.modell) + ' verschoben ' + (isHalf(g) ? 'nach mittig ' + label(g) : 'nach Gasse ' + g) + '.', {
+        label: 'Rückgängig', run: async () => {
+          try {
+            const now = byId(pid(g, src.modell));
+            if (now) {
+              if (tBefore) await belegungDoc(now.id).update({ chargen: tBefore, ts: Date.now() });
+              else await belegungDoc(now.id).delete();
+            }
+            await restorePlacement(src);
+          } catch (e) { fail(e); }
+        },
+      });
+    } catch (e) { fail(e); }
   }
   async function addCharge(id, raw, inp) {
     const p = byId(id);
@@ -1667,14 +1851,26 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     try {
       await state.db.collection('belegung').doc(p.id).update({ chargen: ch, ts: Date.now() });
       logChange({ a: 'ch+', g: p.gasse, m: p.modell, c });
+      rememberCharge(p.modell, c);
       if (inp) { inp.value = ''; inp.focus(); }
     } catch (e) { fail(e); }
   }
   async function removeCharge(p, c) {
     state.armed = null;
+    const at = (p.chargen || []).indexOf(c);
     const ch = (p.chargen || []).filter(x => x !== c);
-    try { await state.db.collection('belegung').doc(p.id).update({ chargen: ch, ts: Date.now() }); logChange({ a: 'ch-', g: p.gasse, m: p.modell, c }); }
-    catch (e) { fail(e); }
+    try {
+      await belegungDoc(p.id).update({ chargen: ch, ts: Date.now() });
+      logChange({ a: 'ch-', g: p.gasse, m: p.modell, c });
+      toast('Charge ' + c + ' gelöscht.', { label: 'Rückgängig', run: async () => {
+        const cur = byId(p.id);
+        if (!cur) return restorePlacement({ gasse: p.gasse, modell: p.modell, chargen: [c] });
+        if (cur.chargen.includes(c)) return;
+        const back = cur.chargen.slice(); back.splice(Math.min(Math.max(at, 0), back.length), 0, c);
+        try { await belegungDoc(p.id).update({ chargen: back, ts: Date.now() }); logChange({ a: 'ch+', g: p.gasse, m: p.modell, c }); toast('Wiederhergestellt.'); }
+        catch (e) { fail(e); }
+      } });
+    } catch (e) { fail(e); }
   }
 
   // ---------- Daten laden ----------
