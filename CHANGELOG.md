@@ -6,6 +6,10 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.07 · Alpha · 10.12.2026
+- Vorschläge beim Eintragen: die nächsten drei fortlaufenden Chargen nach der letzten Charge des Modells (noch nicht eingetragene Nummern), fest unter dem Feld, auch ohne Tastatur antippbar
+- Das Fenster springt durch die Vorschläge nicht mehr (fester Platz)
+
 ## 3.06 · Alpha · 10.12.2026
 - Umlagern: Modell samt Chargen per „Verschieben“ in eine andere Gasse (oder mittig) bringen
 - „Rückgängig“ nach Löschen, Charge löschen und Verschieben (5 Sekunden)

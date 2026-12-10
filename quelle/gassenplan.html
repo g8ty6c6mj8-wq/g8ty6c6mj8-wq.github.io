@@ -473,10 +473,10 @@ button, .g { touch-action: manipulation; }
 .fab { touch-action: none; }
 .addform { display: flex; flex-direction: column; gap: 6px; }
 /* Vorschläge beim Tippen (V2) */
-.sugg { display: flex; flex-direction: column; gap: 6px; }
-.sugg .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.sugg .chip { min-height: 38px; font-size: 15px; }
-.sugg .chip b { font-weight: 700; }
+.sugg { display: flex; align-items: center; gap: 6px; height: 38px; overflow: hidden; }
+.sugg[hidden] { display: none; }
+.sugg .label { margin-right: 2px; }
+.sugg .chip { height: 38px; font-size: 15px; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 /* Prüfung des Formats (F3) */
 .fmtwarn {
   display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4;
@@ -971,7 +971,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.06', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.07', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -983,12 +983,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.06', from: '3.05',
+    version: '3.07', from: '3.06',
     items: [
-      ['Umlagern', 'Bei jedem Modell gibt es jetzt „Verschieben“: Zielgasse antippen, fertig. Die Chargen ziehen mit, nichts muss neu getippt werden.'],
-      ['Rückgängig', 'Nach dem Löschen oder Verschieben erscheint oben 5 Sekunden lang „Rückgängig“. Ein Tipp, und alles ist wieder da.'],
-      ['Schneller eintragen', 'Beim Tippen schlägt die App passende Chargen vor. Hat eine Charge nicht 5 Ziffern, fragt sie kurz nach („Trotzdem eintragen“ geht weiterhin).'],
-      ['Immer aktuell', 'Klappt der Abgleich länger nicht, erscheint oben ein Hinweis. Außerdem ist das kleine „+“ zwischen zwei Gassen leichter zu treffen.'],
+      ['Nächste Chargen', 'Unter dem Charge-Feld stehen jetzt die nächsten drei fortlaufenden Chargen nach der letzten Charge dieses Modells, z. B. 27334, 27335, 27336. Antippen genügt, auch ohne Tastatur.'],
+      ['Ruhiges Fenster', 'Die Vorschläge haben einen festen Platz. Das Fenster springt beim Tippen und Eintragen nicht mehr.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1503,6 +1501,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
       }
     }
     patch(body, items);
+    body.querySelectorAll('.addform').forEach(f => f._refresh && f._refresh());
   }
 
   // Kinder eines Elements nach Schlüssel abgleichen: Gleiches bleibt stehen, Geändertes wird ersetzt
@@ -1554,12 +1553,17 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     r[nr] = [{ c, t: Date.now() }].concat((r[nr] || []).filter(x => x.c !== c)).slice(0, 30);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (_) {}
   }
-  function suggestions(nr, q, have) {
+  // Nächste fortlaufende Chargen: nach der letzten (höchsten) Charge dieses Modells die nächsten
+  // drei Nummern, die bei diesem Modell noch nicht eingetragen sind (z. B. 27333 → 27334, 27335, 27336)
+  function nextCharges(nr, n = 3) {
     if (!nr || isBelegt(nr)) return [];
-    const recent = (readRecent()[nr] || []).map(x => x.c).filter(c => !have.includes(c));
-    if (!q) return recent.slice(0, 3);
-    const inPlan = state.placements.filter(p => p.modell === nr).flatMap(p => p.chargen || []);
-    return [...new Set(recent.concat(inPlan))].filter(c => c !== q && !have.includes(c) && c.startsWith(q)).slice(0, 4);
+    const used = new Set(state.placements.filter(p => p.modell === nr).flatMap(p => p.chargen || []));
+    const pool = [...used].concat((readRecent()[nr] || []).map(x => x.c)).filter(c => CHARGE_FORMAT.test(c));
+    if (!pool.length) return [];
+    let v = Math.max(...pool.map(Number));
+    const out = [];
+    for (let i = 0; i < 60 && out.length < n && v < 99999; i++) { v++; const c = String(v).padStart(5, '0'); if (!used.has(c)) out.push(c); }
+    return out;
   }
   // Eine Charge hat 5 Ziffern. Anderes wird nach Rückfrage trotzdem angenommen (Ausnahmen).
   const CHARGE_FORMAT = /^\d{5}$/;
@@ -1572,7 +1576,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const warn = el('div', { class: 'fmtwarn', role: 'alert', hidden: true });
     const sugg = el('div', { class: 'sugg', hidden: true });
     const reset = () => { need.hidden = true; warn.hidden = true; inp.removeAttribute('aria-invalid'); };
-    const save = c => { reset(); sugg.hidden = true; onSave(c, inp); };
+    const save = c => { reset(); onSave(c, inp); };
     const check = c => {
       if (!c) { need.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
       if (!CHARGE_FORMAT.test(c)) {
@@ -1581,27 +1585,34 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
           el('div', { class: 'addrow' },
             el('button', { type: 'button', class: 'btn', onclick: () => { reset(); inp.focus(); } }, 'Korrigieren'),
             el('button', { type: 'button', class: 'btn primary', onclick: () => save(c) }, 'Trotzdem eintragen')));
-        warn.hidden = false; sugg.hidden = true; inp.setAttribute('aria-invalid', 'true');
+        warn.hidden = false; inp.setAttribute('aria-invalid', 'true');
         return;
       }
       save(c);
     };
+    // Vorschläge stehen fest unter dem Feld (auch ohne Tastatur antippbar). Ihr Platz bleibt immer
+    // gleich groß, damit das Fenster beim Tippen und Eintragen nicht springt.
     const showSugg = () => {
+      const all = nextCharges(nr);
+      if (!all.length) { sugg.hidden = true; return; }   // Modell noch ohne Charge: nichts vorzuschlagen
       const q = cleanCharge(inp.value);
-      const list = document.activeElement === inp && warn.hidden ? suggestions(nr, q, have()) : [];
-      sugg.replaceChildren(
-        el('div', { class: 'label' }, q ? 'Vorschläge' : 'Zuletzt bei Modell ' + nr),
-        el('div', { class: 'chips' }, list.map(c => el('button', {
-          type: 'button', class: 'chip', onmousedown: e => e.preventDefault(),   // Tastatur bleibt offen
-          onclick: () => { inp.value = c; check(c); },
-        }, q ? [q, el('b', {}, c.slice(q.length))] : c))));
-      sugg.hidden = !list.length;
+      const list = q ? all.filter(c => c.startsWith(q) && c !== q) : all;
+      sugg.hidden = false;
+      sugg.style.visibility = list.length ? '' : 'hidden';
+      const sig = list.join(',');
+      if (sugg.dataset.sig === sig && sugg.childElementCount) return;   // unverändert: Knöpfe bleiben (kein verlorener Tipp)
+      sugg.dataset.sig = sig;
+      sugg.replaceChildren(el('span', { class: 'label' }, 'Nächste'), ...list.map(c => el('button', {
+        type: 'button', class: 'chip', 'aria-label': 'Charge ' + c + ' eintragen', onmousedown: e => e.preventDefault(),   // Tastatur bleibt, wie sie ist
+        onclick: () => { inp.value = c; check(c); },
+      }, c)));
     };
     inp.addEventListener('input', () => { reset(); showSugg(); });
-    inp.addEventListener('focus', showSugg);
-    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) sugg.hidden = true; }, 200));
-    return el('form', { class: 'addform', novalidate: true, onsubmit: e => { e.preventDefault(); check(cleanCharge(inp.value)); } },
-      el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), need, warn, sugg);
+    showSugg();
+    const form = el('form', { class: 'addform', novalidate: true, onsubmit: e => { e.preventDefault(); check(cleanCharge(inp.value)); } },
+      el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), sugg, need, warn);
+    form._refresh = showSugg;   // nach jeder Änderung der Daten neu berechnen
+    return form;
   }
   const chargeForm = p => chargeInput('charge-' + p.id, 'Charge für Modell ' + p.modell, (c, inp) => addCharge(p.id, c, inp),
     p.modell, () => (byId(p.id) || p).chargen || []);

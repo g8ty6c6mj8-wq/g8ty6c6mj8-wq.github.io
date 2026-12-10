@@ -1,4 +1,4 @@
-// Version 3.06: Umlagern, Rückgängig, Vorschläge, Charge-Format, Hinweis ohne Abgleich, Tippfläche „+“, Querformat
+// Version 3.06/3.07: Umlagern, Rückgängig, Vorschläge, Charge-Format, Hinweis ohne Abgleich, Tippfläche „+“, Querformat
 const { chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright');
 const results = []; const check = (name, ok, info) => { results.push(ok); console.log((ok ? 'OK   ' : 'FEHLT') + ' ' + name + (info !== undefined ? ' | ' + info : '')); };
 const URL = 'file://' + process.cwd() + '/site/index.html';
@@ -39,13 +39,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.click('#close'); await p.waitForTimeout(400); await gasse(13).click(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: '+ 854' }).click(); await p.waitForTimeout(200);
   let sug = await p.locator('.newplace .sugg').innerText().catch(() => '');
-  check('V2: Leeres Feld zeigt „Zuletzt bei Modell 854“', /Zuletzt bei Modell 854/i.test(sug) && /27435/.test(sug), sug.replace(/\n/g, ' '));
-  check('V2: … nur Chargen von Modell 854 (nicht 855)', !/27499/.test(sug));
-  await p.type('#place-charge', '2743'); await p.waitForTimeout(150);
+  check('V2: Nach der letzten Charge 27435 kommen 27436, 27437, 27438', /27436/.test(sug) && /27437/.test(sug) && /27438/.test(sug) && !/27439/.test(sug), sug.replace(/\n/g, ' '));
+  check('V2: … nur nach Modell 854 (nicht 855), Ausnahme 123 zählt nicht', !/2750/.test(sug) && !/124/.test(sug));
+  const top = () => p.evaluate(() => Math.round(document.querySelector('.sheet').getBoundingClientRect().top));
+  const sh = () => p.evaluate(() => Math.round(document.querySelector('.newplace .sugg').getBoundingClientRect().height));
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(100);
+  const t0 = await top(), h0 = await sh();
+  await p.focus('#place-charge'); await p.waitForTimeout(100); const t1 = await top();
+  await p.type('#place-charge', '2743'); await p.waitForTimeout(150); const t2 = await top();
   sug = await p.locator('.newplace .sugg').innerText();
-  check('V2: Nach „2743“ passende Vorschläge', /Vorschläge/i.test(sug) && /27431/.test(sug) && /27432/.test(sug) && !/123/.test(sug), sug.replace(/\n/g, ' '));
-  await p.locator('.newplace .sugg').getByRole('button', { name: '27432' }).click(); await p.waitForTimeout(250);
-  check('V2: Antippen eines Vorschlags trägt direkt ein', JSON.stringify((await entry(13, '854') || {}).chargen) === '["27432"]');
+  await p.type('#place-charge', '7'); await p.waitForTimeout(150); const t3 = await top(), h3 = await sh();
+  check('V2: Fenster springt nicht (Fokus, Tippen, kein Treffer)', t0 === t1 && t1 === t2 && t2 === t3 && h0 === h3 && h0 > 0, [t0, t1, t2, t3, h0, h3].join(' '));
+  check('V2: Nach „2743“ passen weiter alle drei', /27436/.test(sug) && /27438/.test(sug));
+  await p.fill('#place-charge', '');
+  await p.locator('.newplace .sugg').getByRole('button', { name: 'Charge 27436 eintragen' }).click(); await p.waitForTimeout(250);
+  check('V2: Antippen eines Vorschlags trägt direkt ein', JSON.stringify((await entry(13, '854') || {}).chargen) === '["27436"]');
+  sug = await p.locator('.model', { hasText: '854' }).locator('.sugg').innerText().catch(() => '');
+  check('V2: Danach schlägt die Karte 27437, 27438, 27439 vor', /27437/.test(sug) && /27439/.test(sug) && !/27436/.test(sug), sug.replace(/\n/g, ' '));
 
   // --- V1: Umlagern + F1 Rückgängig ---
   await p.click('#close'); await p.waitForTimeout(400); await gasse(12).click(); await p.waitForTimeout(400);
@@ -59,12 +69,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
   a = await entry(12, '854'); b = await entry(21, '854');
   check('F1: Rückgängig holt das Modell zurück nach Gasse 12', a && a.chargen.length === 4 && !b);
-  // Zusammenführen: 854 nach Gasse 13, wo schon 854 steht
+  // Zusammenführen: 854 nach Gasse 13, wo schon 854 steht (keine doppelt)
   await card.getByRole('button', { name: 'Verschieben' }).click(); await p.locator('.movebox .mv[aria-label="Nach Gasse 13"]').click(); await p.waitForTimeout(300);
   b = await entry(13, '854');
-  check('V1: Steht dort dasselbe Modell, werden die Chargen zusammengeführt (keine doppelt)', b && JSON.stringify(b.chargen) === '["27432","27431","123","27435"]', JSON.stringify(b && b.chargen));
+  check('V1: Steht dort dasselbe Modell, werden die Chargen zusammengeführt (keine doppelt)', b && JSON.stringify(b.chargen) === '["27436","27431","123","27432","27435"]', JSON.stringify(b && b.chargen));
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
-  check('V1: Rückgängig stellt beide Gassen wie vorher her', JSON.stringify((await entry(13, '854')).chargen) === '["27432"]' && (await entry(12, '854')).chargen.length === 4);
+  check('V1: Rückgängig stellt beide Gassen wie vorher her', JSON.stringify((await entry(13, '854')).chargen) === '["27436"]' && (await entry(12, '854')).chargen.length === 4);
   // Mittig
   await card.getByRole('button', { name: 'Verschieben' }).click(); await p.getByRole('button', { name: 'Mittig zwischen zwei Gassen …' }).click();
   await p.locator('.movebox .mv[aria-label="Nach mittig 4/5"]').click(); await p.waitForTimeout(300);

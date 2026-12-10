@@ -490,10 +490,10 @@ button, .g { touch-action: manipulation; }
 .fab { touch-action: none; }
 .addform { display: flex; flex-direction: column; gap: 6px; }
 /* Vorschläge beim Tippen (V2) */
-.sugg { display: flex; flex-direction: column; gap: 6px; }
-.sugg .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.sugg .chip { min-height: 38px; font-size: 15px; }
-.sugg .chip b { font-weight: 700; }
+.sugg { display: flex; align-items: center; gap: 6px; height: 38px; overflow: hidden; }
+.sugg[hidden] { display: none; }
+.sugg .label { margin-right: 2px; }
+.sugg .chip { height: 38px; font-size: 15px; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 /* Prüfung des Formats (F3) */
 .fmtwarn {
   display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4;
@@ -911,7 +911,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
           <li><i class="k k-plus">+</i>Mittig eintragen</li>
         </ul>
         <button class="set-btn" id="open-settings" type="button" aria-label="Einstellungen und Hilfe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span>Einstellungen</span></button>
-        <div class="version">Gassenplan <span class="app-version">Version 3.06</span> · Alpha</div>
+        <div class="version">Gassenplan <span class="app-version">Version 3.07</span> · Alpha</div>
       </div>
       <div class="rack" id="left" role="group" aria-label="Linke Seite"><button type="button" class="g" aria-pressed="false" aria-label="Gasse 31, leer" style="--i: 1; --pt: 2px; --pb: 2px;"><span class="plate">31</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 30 und 31, leer"><span class="plate">30/31</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 30, leer" style="--i: 2; --pt: 2px; --pb: 2px;"><span class="plate">30</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 29 und 30, leer"><span class="plate">29/30</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 29, leer" style="--i: 3; --pt: 2px; --pb: 2px;"><span class="plate">29</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 28 und 29, leer"><span class="plate">28/29</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 28, leer" style="--i: 4; --pt: 2px; --pb: 2px;"><span class="plate">28</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 27 und 28, leer"><span class="plate">27/28</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g flash" aria-pressed="false" aria-label="Gasse 27, Modell 587 Charge 27426" style="--i: 5; --pt: 2px; --pb: 2px;"><span class="plate">27</span><span class="bays"><span class="stack"><span class="t pop"><b>587</b><span class="ch">27426</span></span></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 26 und 27, leer"><span class="plate">26/27</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 26, leer" style="--i: 6; --pt: 2px; --pb: 2px;"><span class="plate">26</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 25 und 26, leer"><span class="plate">25/26</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 25, leer" style="--i: 7; --pt: 2px; --pb: 2px;"><span class="plate">25</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 24 und 25, leer"><span class="plate">24/25</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 24, leer" style="--i: 8; --pt: 2px; --pb: 2px;"><span class="plate">24</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 23 und 24, leer"><span class="plate">23/24</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 23, leer" style="--i: 9; --pt: 2px; --pb: 2px;"><span class="plate">23</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 22 und 23, leer"><span class="plate">22/23</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 22, leer" style="--i: 10; --pt: 2px; --pb: 2px;"><span class="plate">22</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 21 und 22, leer"><span class="plate">21/22</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 21, leer" style="--i: 11; --pt: 2px; --pb: 2px;"><span class="plate">21</span><span class="bays"><span class="stack"></span></span></button><div class="seam"><button type="button" class="g half free" aria-pressed="false" aria-label="Zwischen Gasse 20 und 21, leer"><span class="plate">20/21</span><span class="bays"><span class="stack"></span></span></button></div><button type="button" class="g" aria-pressed="false" aria-label="Gasse 20, leer" style="--i: 12; --pt: 2px; --pb: 2px;"><span class="plate">20</span><span class="bays"><span class="stack"></span></span></button></div>
     </div>
@@ -1049,9 +1049,9 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 (() => {
   const SOURCE = '<!doctype html>\n' + document.documentElement.outerHTML;
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.06', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.07', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
-  const VERSION_HISTORY = [{"v": "3.06", "d": "10.12.2026", "t": "Umlagern: Modell samt Chargen per „Verschieben“ in eine andere Gasse (oder mittig) bringen"}, {"v": "3.05", "d": "10.12.2026", "t": "Fehler behoben: Schnelles Doppeltippen auf „Entfernen“ oder eine Charge hat sofort gelöscht, ohne dass man „Wirklich entfernen?“ sehen konnte"}, {"v": "3.04", "d": "10.12.2026", "t": "Fehler behoben: Am iPhone lag die Tastatur über dem Eingabefeld (Charge, neues Modell, Schlüssel), man sah nicht, was man tippt. Die Fenster rutschen jetzt über die Tastatur und werden beim Tippen kompakter"}, {"v": "3.03", "d": "10.12.2026", "t": "Charge löschen geht wieder jederzeit, auch die letzte eines Modells (Sperre aus 3.02 auf Wunsch entfernt). Eintragen weiterhin nur mit Charge"}, {"v": "3.02", "d": "10.12.2026", "t": "Fehler behoben: Beim Eintragen einer Charge ging das Feld manchmal zu bzw. man musste ein zweites Mal tippen (passierte, wenn ein anderes Handy gleichzeitig etwas eingetragen hatte)"}, {"v": "3.01", "d": "27.11.2026", "t": "Plan nutzt die ganze Bildschirmbreite des Handys (vorher breite leere Ränder links und rechts). Muss er verkleinert werden, wird er vorher entsprechend breiter gelegt: weniger Zeilenumbrüche, größere Schrift"}, {"v": "3.00", "d": "26.10.2026", "t": "Ganzer Plan auf einer Seite ohne Wischen, Gassenbreite wie bisher"}, {"v": "2.8", "d": "26.10.2026", "t": "Updates werden zuverlässiger geladen"}, {"v": "2.7", "d": "15.10.2026", "t": "Datenschutzhinweise gekürzt"}, {"v": "2.6", "d": "15.10.2026", "t": "Datenschutzhinweise in den Einstellungen"}, {"v": "2.5", "d": "13.10.2026", "t": "Interne Verbesserungen, ohne Hinweisfenster"}, {"v": "2.4", "d": "13.10.2026", "t": "Interne Verbesserungen für den Verantwortlichen"}, {"v": "2.3", "d": "13.10.2026", "t": "Neue Auswahl „Belegt“: Gasse oder Zwischenplatz als besetzt markieren, ohne Modell und Charge"}, {"v": "2.2", "d": "12.10.2026", "t": "Startbild nennt den Entwickler: Kadir Atak"}, {"v": "2.1", "d": "12.10.2026", "t": "Mehr Abstand zwischen Zwischenplätzen und den Einträgen der Gassen daneben"}, {"v": "2.0", "d": "12.10.2026", "t": "Neues Erscheinungsbild: Kopfleiste mit Live-Status, Regale als Karten, Übersicht vorne links"}, {"v": "1.x", "d": "12.10.2026", "t": "1.9 Zwischenplätze blau, Schild abgesetzt von der Gassennummer, flachere Gassen"}];
+  const VERSION_HISTORY = [{"v": "3.07", "d": "10.12.2026", "t": "Vorschläge beim Eintragen: die nächsten drei fortlaufenden Chargen nach der letzten Charge des Modells (noch nicht eingetragene Nummern), fest unter dem Feld, auch ohne Tastatur antippbar"}, {"v": "3.06", "d": "10.12.2026", "t": "Umlagern: Modell samt Chargen per „Verschieben“ in eine andere Gasse (oder mittig) bringen"}, {"v": "3.05", "d": "10.12.2026", "t": "Fehler behoben: Schnelles Doppeltippen auf „Entfernen“ oder eine Charge hat sofort gelöscht, ohne dass man „Wirklich entfernen?“ sehen konnte"}, {"v": "3.04", "d": "10.12.2026", "t": "Fehler behoben: Am iPhone lag die Tastatur über dem Eingabefeld (Charge, neues Modell, Schlüssel), man sah nicht, was man tippt. Die Fenster rutschen jetzt über die Tastatur und werden beim Tippen kompakter"}, {"v": "3.03", "d": "10.12.2026", "t": "Charge löschen geht wieder jederzeit, auch die letzte eines Modells (Sperre aus 3.02 auf Wunsch entfernt). Eintragen weiterhin nur mit Charge"}, {"v": "3.02", "d": "10.12.2026", "t": "Fehler behoben: Beim Eintragen einer Charge ging das Feld manchmal zu bzw. man musste ein zweites Mal tippen (passierte, wenn ein anderes Handy gleichzeitig etwas eingetragen hatte)"}, {"v": "3.01", "d": "27.11.2026", "t": "Plan nutzt die ganze Bildschirmbreite des Handys (vorher breite leere Ränder links und rechts). Muss er verkleinert werden, wird er vorher entsprechend breiter gelegt: weniger Zeilenumbrüche, größere Schrift"}, {"v": "3.00", "d": "26.10.2026", "t": "Ganzer Plan auf einer Seite ohne Wischen, Gassenbreite wie bisher"}, {"v": "2.8", "d": "26.10.2026", "t": "Updates werden zuverlässiger geladen"}, {"v": "2.7", "d": "15.10.2026", "t": "Datenschutzhinweise gekürzt"}, {"v": "2.6", "d": "15.10.2026", "t": "Datenschutzhinweise in den Einstellungen"}, {"v": "2.5", "d": "13.10.2026", "t": "Interne Verbesserungen, ohne Hinweisfenster"}, {"v": "2.4", "d": "13.10.2026", "t": "Interne Verbesserungen für den Verantwortlichen"}, {"v": "2.3", "d": "13.10.2026", "t": "Neue Auswahl „Belegt“: Gasse oder Zwischenplatz als besetzt markieren, ohne Modell und Charge"}, {"v": "2.2", "d": "12.10.2026", "t": "Startbild nennt den Entwickler: Kadir Atak"}, {"v": "2.1", "d": "12.10.2026", "t": "Mehr Abstand zwischen Zwischenplätzen und den Einträgen der Gassen daneben"}, {"v": "2.0", "d": "12.10.2026", "t": "Neues Erscheinungsbild: Kopfleiste mit Live-Status, Regale als Karten, Übersicht vorne links"}, {"v": "1.x", "d": "12.10.2026", "t": "1.9 Zwischenplätze blau, Schild abgesetzt von der Gassennummer, flachere Gassen"}];
   const TOTAL = 31, RIGHT_END = 19;
   const $ = id => document.getElementById(id);
   document.querySelectorAll('.app-version').forEach(e => { e.textContent = 'Version ' + APP_VERSION; });
@@ -1061,12 +1061,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
   const WHATS_NEW = {
-    version: '3.06', from: '3.05',
+    version: '3.07', from: '3.06',
     items: [
-      ['Umlagern', 'Bei jedem Modell gibt es jetzt „Verschieben“: Zielgasse antippen, fertig. Die Chargen ziehen mit, nichts muss neu getippt werden.'],
-      ['Rückgängig', 'Nach dem Löschen oder Verschieben erscheint oben 5 Sekunden lang „Rückgängig“. Ein Tipp, und alles ist wieder da.'],
-      ['Schneller eintragen', 'Beim Tippen schlägt die App passende Chargen vor. Hat eine Charge nicht 5 Ziffern, fragt sie kurz nach („Trotzdem eintragen“ geht weiterhin).'],
-      ['Immer aktuell', 'Klappt der Abgleich länger nicht, erscheint oben ein Hinweis. Außerdem ist das kleine „+“ zwischen zwei Gassen leichter zu treffen.'],
+      ['Nächste Chargen', 'Unter dem Charge-Feld stehen jetzt die nächsten drei fortlaufenden Chargen nach der letzten Charge dieses Modells, z. B. 27334, 27335, 27336. Antippen genügt, auch ohne Tastatur.'],
+      ['Ruhiges Fenster', 'Die Vorschläge haben einen festen Platz. Das Fenster springt beim Tippen und Eintragen nicht mehr.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1581,6 +1579,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
       }
     }
     patch(body, items);
+    body.querySelectorAll('.addform').forEach(f => f._refresh && f._refresh());
   }
 
   // Kinder eines Elements nach Schlüssel abgleichen: Gleiches bleibt stehen, Geändertes wird ersetzt
@@ -1632,12 +1631,17 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     r[nr] = [{ c, t: Date.now() }].concat((r[nr] || []).filter(x => x.c !== c)).slice(0, 30);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (_) {}
   }
-  function suggestions(nr, q, have) {
+  // Nächste fortlaufende Chargen: nach der letzten (höchsten) Charge dieses Modells die nächsten
+  // drei Nummern, die bei diesem Modell noch nicht eingetragen sind (z. B. 27333 → 27334, 27335, 27336)
+  function nextCharges(nr, n = 3) {
     if (!nr || isBelegt(nr)) return [];
-    const recent = (readRecent()[nr] || []).map(x => x.c).filter(c => !have.includes(c));
-    if (!q) return recent.slice(0, 3);
-    const inPlan = state.placements.filter(p => p.modell === nr).flatMap(p => p.chargen || []);
-    return [...new Set(recent.concat(inPlan))].filter(c => c !== q && !have.includes(c) && c.startsWith(q)).slice(0, 4);
+    const used = new Set(state.placements.filter(p => p.modell === nr).flatMap(p => p.chargen || []));
+    const pool = [...used].concat((readRecent()[nr] || []).map(x => x.c)).filter(c => CHARGE_FORMAT.test(c));
+    if (!pool.length) return [];
+    let v = Math.max(...pool.map(Number));
+    const out = [];
+    for (let i = 0; i < 60 && out.length < n && v < 99999; i++) { v++; const c = String(v).padStart(5, '0'); if (!used.has(c)) out.push(c); }
+    return out;
   }
   // Eine Charge hat 5 Ziffern. Anderes wird nach Rückfrage trotzdem angenommen (Ausnahmen).
   const CHARGE_FORMAT = /^\d{5}$/;
@@ -1650,7 +1654,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const warn = el('div', { class: 'fmtwarn', role: 'alert', hidden: true });
     const sugg = el('div', { class: 'sugg', hidden: true });
     const reset = () => { need.hidden = true; warn.hidden = true; inp.removeAttribute('aria-invalid'); };
-    const save = c => { reset(); sugg.hidden = true; onSave(c, inp); };
+    const save = c => { reset(); onSave(c, inp); };
     const check = c => {
       if (!c) { need.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
       if (!CHARGE_FORMAT.test(c)) {
@@ -1659,27 +1663,34 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
           el('div', { class: 'addrow' },
             el('button', { type: 'button', class: 'btn', onclick: () => { reset(); inp.focus(); } }, 'Korrigieren'),
             el('button', { type: 'button', class: 'btn primary', onclick: () => save(c) }, 'Trotzdem eintragen')));
-        warn.hidden = false; sugg.hidden = true; inp.setAttribute('aria-invalid', 'true');
+        warn.hidden = false; inp.setAttribute('aria-invalid', 'true');
         return;
       }
       save(c);
     };
+    // Vorschläge stehen fest unter dem Feld (auch ohne Tastatur antippbar). Ihr Platz bleibt immer
+    // gleich groß, damit das Fenster beim Tippen und Eintragen nicht springt.
     const showSugg = () => {
+      const all = nextCharges(nr);
+      if (!all.length) { sugg.hidden = true; return; }   // Modell noch ohne Charge: nichts vorzuschlagen
       const q = cleanCharge(inp.value);
-      const list = document.activeElement === inp && warn.hidden ? suggestions(nr, q, have()) : [];
-      sugg.replaceChildren(
-        el('div', { class: 'label' }, q ? 'Vorschläge' : 'Zuletzt bei Modell ' + nr),
-        el('div', { class: 'chips' }, list.map(c => el('button', {
-          type: 'button', class: 'chip', onmousedown: e => e.preventDefault(),   // Tastatur bleibt offen
-          onclick: () => { inp.value = c; check(c); },
-        }, q ? [q, el('b', {}, c.slice(q.length))] : c))));
-      sugg.hidden = !list.length;
+      const list = q ? all.filter(c => c.startsWith(q) && c !== q) : all;
+      sugg.hidden = false;
+      sugg.style.visibility = list.length ? '' : 'hidden';
+      const sig = list.join(',');
+      if (sugg.dataset.sig === sig && sugg.childElementCount) return;   // unverändert: Knöpfe bleiben (kein verlorener Tipp)
+      sugg.dataset.sig = sig;
+      sugg.replaceChildren(el('span', { class: 'label' }, 'Nächste'), ...list.map(c => el('button', {
+        type: 'button', class: 'chip', 'aria-label': 'Charge ' + c + ' eintragen', onmousedown: e => e.preventDefault(),   // Tastatur bleibt, wie sie ist
+        onclick: () => { inp.value = c; check(c); },
+      }, c)));
     };
     inp.addEventListener('input', () => { reset(); showSugg(); });
-    inp.addEventListener('focus', showSugg);
-    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) sugg.hidden = true; }, 200));
-    return el('form', { class: 'addform', novalidate: true, onsubmit: e => { e.preventDefault(); check(cleanCharge(inp.value)); } },
-      el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), need, warn, sugg);
+    showSugg();
+    const form = el('form', { class: 'addform', novalidate: true, onsubmit: e => { e.preventDefault(); check(cleanCharge(inp.value)); } },
+      el('div', { class: 'addrow' }, inp, el('button', { type: 'submit', class: 'btn primary' }, 'Eintragen')), sugg, need, warn);
+    form._refresh = showSugg;   // nach jeder Änderung der Daten neu berechnen
+    return form;
   }
   const chargeForm = p => chargeInput('charge-' + p.id, 'Charge für Modell ' + p.modell, (c, inp) => addCharge(p.id, c, inp),
     p.modell, () => (byId(p.id) || p).chargen || []);

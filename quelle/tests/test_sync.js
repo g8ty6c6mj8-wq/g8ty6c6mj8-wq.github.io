@@ -30,7 +30,7 @@ async function add(p, n, m, c) {
   await gasse(p, n).click();
   // Modell nur mit Charge (ab 3.02)
   await p.getByRole('button', { name: '+ ' + m }).click();
-  await p.fill('#place-charge', c || 'T-1'); await p.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click();
+  await p.fill('#place-charge', c || 'T-1'); await p.locator('.newplace').getByRole('button', { name: 'Eintragen', exact: true }).click();
   { const t = p.locator('.fmtwarn:not([hidden]) .btn.primary'); if (await t.count()) await t.click(); }
   await p.click('#close'); await p.waitForTimeout(400);
 }

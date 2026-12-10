@@ -29,7 +29,7 @@ async function connect(p) { await settings(p, true); await p.fill('#sync-token',
 const syncNow = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));   // wie Zurückkehren in die App bzw. der Abgleich alle 30 s
 async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Charge
   await gasse(p, n).click(); await p.waitForTimeout(400);
-  await p.getByRole('button', { name: '+ ' + m }).click(); await p.fill('#place-charge', c); await p.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click();
+  await p.getByRole('button', { name: '+ ' + m }).click(); await p.fill('#place-charge', c); await p.locator('.newplace').getByRole('button', { name: 'Eintragen', exact: true }).click();
   await p.click('#close'); await p.waitForTimeout(2200);
 }
 (async () => {
@@ -53,7 +53,7 @@ async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Char
   await A.getByRole('button', { name: '+ 854' }).click();
   check('Antippen von „+ 854“ öffnet Charge-Feld mit Tastatur', await A.evaluate(() => document.activeElement && document.activeElement.id === 'place-charge'));
   check('… und stellt das Modell noch nicht', !(await entry(A, 12, '854')));
-  await A.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click(); await A.waitForTimeout(200);
+  await A.locator('.newplace').getByRole('button', { name: 'Eintragen', exact: true }).click(); await A.waitForTimeout(200);
   check('Ohne Charge: nicht gespeichert, Hinweis „Bitte Charge eintragen“', !(await entry(A, 12, '854')) && await A.locator('.newplace .need').isVisible() && (await A.locator('.newplace .need').innerText()) === 'Bitte Charge eintragen');
   await A.fill('#place-charge', '   '); await A.press('#place-charge', 'Enter'); await A.waitForTimeout(200);
   check('Nur Leerzeichen: nicht gespeichert', !(await entry(A, 12, '854')) && await A.locator('.newplace .need').isVisible());
@@ -61,7 +61,7 @@ async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Char
   check('Unsichtbare Zeichen / geschütztes Leerzeichen: nicht gespeichert', !(await entry(A, 12, '854')));
   await A.fill('#place-charge', '  47110 '); await A.waitForTimeout(100);
   check('Beim Tippen verschwindet der Hinweis', !(await A.locator('.newplace .need').isVisible()));
-  await A.locator('.newplace').getByRole('button', { name: 'Eintragen' }).click(); await A.waitForTimeout(300);
+  await A.locator('.newplace').getByRole('button', { name: 'Eintragen', exact: true }).click(); await A.waitForTimeout(300);
   let e = await entry(A, 12, '854');
   check('Mit Charge: gespeichert, Leerzeichen abgeschnitten', !!e && JSON.stringify(e.chargen) === '["47110"]', e && JSON.stringify(e.chargen));
   check('Plan zeigt Modell und Charge in Gasse 12', /854[\s\S]*47110/.test(await gasse(A, 12).innerText()));
@@ -73,12 +73,12 @@ async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Char
   // Schnelles Doppeltippen auf „Eintragen“
   const card = A.locator('.model', { hasText: '854' });
   await card.locator('input').fill('08150');
-  const btn = await card.getByRole('button', { name: 'Eintragen' }).boundingBox();
+  const btn = await card.getByRole('button', { name: 'Eintragen', exact: true }).boundingBox();
   await A.touchscreen.tap(btn.x + btn.width / 2, btn.y + btn.height / 2); await A.touchscreen.tap(btn.x + btn.width / 2, btn.y + btn.height / 2); await A.waitForTimeout(400);
   e = await entry(A, 12, '854');
   check('Doppeltippen: Charge genau einmal eingetragen', JSON.stringify(e.chargen) === '["47110","08150"]', JSON.stringify(e.chargen));
   check('Feld danach leer und weiter aktiv', await A.evaluate(() => document.activeElement && document.activeElement.id === 'charge-g12_854' && document.activeElement.value === ''));
-  await card.locator('input').fill(' '); await card.getByRole('button', { name: 'Eintragen' }).click(); await A.waitForTimeout(200);
+  await card.locator('input').fill(' '); await card.getByRole('button', { name: 'Eintragen', exact: true }).click(); await A.waitForTimeout(200);
   check('Weitere Charge nur Leerzeichen: Hinweis, nichts gespeichert', (await entry(A, 12, '854')).chargen.length === 2 && await card.locator('.need').isVisible());
 
   // Schnelles Doppeltippen auf „Entfernen“ löscht nicht sofort
@@ -90,7 +90,7 @@ async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Char
   check('Zweitletzte Charge lässt sich löschen', JSON.stringify((await entry(A, 12, '854')).chargen) === '["47110"]');
   await card.getByRole('button', { name: 'Charge 47110' }).click(); await new Promise(r => setTimeout(r, 500)); await card.getByRole('button', { name: 'Charge 47110 löschen' }).click(); await A.waitForTimeout(300);
   check('Letzte Charge lässt sich auch löschen, Modell zeigt „Charge fehlt“', JSON.stringify((await entry(A, 12, '854')).chargen) === '[]' && /Charge fehlt/.test(await card.innerText()));
-  await card.locator('input').fill('47110'); await card.getByRole('button', { name: 'Eintragen' }).click(); await A.waitForTimeout(300);
+  await card.locator('input').fill('47110'); await card.getByRole('button', { name: 'Eintragen', exact: true }).click(); await A.waitForTimeout(300);
   check('Charge wieder eintragen', JSON.stringify((await entry(A, 12, '854')).chargen) === '["47110"]');
   await A.waitForTimeout(2200);   // eigener Abgleich durch
 
@@ -105,7 +105,7 @@ async function place(p, n, m, c) {   // anderes Handy stellt ein Modell mit Char
   check('… und der Plan zeigt den Eintrag des Kollegen', /091/.test(await gasse(A, 3).innerText()));
   // Kollege trägt in DERSELBEN Gasse eine Charge ein
   await gasse(B, 12).click(); await B.waitForTimeout(400);
-  await B.locator('.model', { hasText: '854' }).locator('input').fill('22222'); await B.locator('.model', { hasText: '854' }).getByRole('button', { name: 'Eintragen' }).click(); await B.click('#close'); await B.waitForTimeout(2200);
+  await B.locator('.model', { hasText: '854' }).locator('input').fill('22222'); await B.locator('.model', { hasText: '854' }).getByRole('button', { name: 'Eintragen', exact: true }).click(); await B.click('#close'); await B.waitForTimeout(2200);
   await syncNow(A); await A.waitForTimeout(1500);
   r = await st();
   check('Kollege trägt in derselben Gasse ein: Feld bleibt, neue Charge erscheint', r.da && r.aktiv && r.blur === 0 && r.text === '12341' && /22222/.test(await card.innerText()), JSON.stringify(r));
