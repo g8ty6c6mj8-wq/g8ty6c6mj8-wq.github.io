@@ -6,6 +6,9 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.08 · Alpha · 11.12.2026
+- Erster Raum heißt jetzt „Hauptansicht“, Startbild ohne Namen, Beispieldaten neutral
+
 ## 3.07 · Alpha · 10.12.2026
 - Vorschläge beim Eintragen: die nächsten drei fortlaufenden Chargen nach der letzten Charge des Modells (noch nicht eingetragene Nummern), fest unter dem Feld, auch ohne Tastatur antippbar
 - Das Fenster springt durch die Vorschläge nicht mehr (fester Platz)
@@ -40,7 +43,7 @@ Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `ba
 ## 3.00 · Alpha · 26.10.2026
 - Ganzer Plan auf einer Seite ohne Wischen, Gassenbreite wie bisher
 - Einträge blau umrandet, Zwischenplätze grau, ruhigeres Aussehen
-- Name, Suche und Einstellungen oben links, verschiebbarer Knopf zum Wechseln der Räume (Knorr-Ansicht, Versand Mechanik, Versand Fort-Knox)
+- Name, Suche und Einstellungen oben links, verschiebbarer Knopf zum Wechseln der Räume (Hauptansicht, Versand Mechanik, Versand Fort-Knox)
 - „Was ist neu“ muss gelesen und bestätigt werden; offene Apps laden neue Fassungen selbst
 
 ## 2.8 · Alpha · 26.10.2026
@@ -66,7 +69,7 @@ Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `ba
   die Texte stehen in `quelle/gassenplan.html` unter `WHATS_NEW` und werden bei jeder Version angepasst
 
 ## 2.2 · Alpha · 12.10.2026
-- Startbild nennt den Entwickler: Kadir Atak
+- Startbild nennt den Entwickler
 
 ## 2.1 · Alpha · 12.10.2026
 - Mehr Abstand zwischen Zwischenplätzen und den Einträgen der Gassen daneben

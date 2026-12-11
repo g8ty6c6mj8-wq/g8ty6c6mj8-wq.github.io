@@ -13,7 +13,7 @@ const { spawn } = require('child_process');
   await K.click('#open-settings'); await K.waitForTimeout(500);
   r.kollegeSiehtVerlauf = await K.locator('#admin').isVisible();
   await K.click('#close-settings'); await K.waitForTimeout(500);
-  const A = await phone('Kadir'); if (await A.locator('#news-close').count()) await A.click('#news-close');
+  const A = await phone('Chef'); if (await A.locator('#news-close').count()) await A.click('#news-close');
   const ver = A.locator('.legend .version');
   await ver.scrollIntoViewIfNeeded();
   for (let i = 0; i < 5; i++) await ver.click({ force: true });

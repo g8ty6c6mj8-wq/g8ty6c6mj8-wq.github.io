@@ -545,7 +545,6 @@ button, .g { touch-action: manipulation; }
 .splash .name { font-family: var(--f-sign); font-weight: 700; font-size: 30px; letter-spacing: .08em; text-transform: uppercase; animation: rise .6s var(--ease) .1s both; }
 .splash .ver { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--muted); animation: fade .6s ease .3s both; }
 .splash .ver b { color: var(--seam-line); }
-.splash .dev { margin-top: 18px; font-size: 12px; color: var(--muted); letter-spacing: .04em; animation: fade .6s ease .45s both; }
 @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
 .version { text-align: center; font-size: 11px; color: var(--muted); opacity: .75; letter-spacing: .04em; }
 
@@ -816,7 +815,6 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   </span>
   <div class="name">Gassenplan</div>
   <div class="ver"><span class="app-version">Version 2.7</span> · <b>Alpha</b></div>
-  <div class="dev">Entwickelt von Kadir Atak</div>
 </div>
 
 <div class="wrap">
@@ -844,7 +842,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
             </span>
             <div>
               <h1>Gassenplan</h1>
-              <div class="room-now" id="room-name">Knorr-Ansicht</div>
+              <div class="room-now" id="room-name">Hauptansicht</div>
             </div>
           </div>
           <div class="bar-tools">
@@ -887,7 +885,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <div class="room-scrim" id="room-scrim" hidden></div>
 <div class="room-menu" id="room-menu" role="menu" aria-label="Raum wählen" hidden>
   <div class="room-menu-h">Raum wählen</div>
-  <button type="button" role="menuitemradio" data-room="knorr"><span class="nr">1</span><span class="nm">Knorr-Ansicht</span><svg class="ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></button>
+  <button type="button" role="menuitemradio" data-room="haupt"><span class="nr">1</span><span class="nm">Hauptansicht</span><svg class="ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></button>
   <button type="button" role="menuitemradio" data-room="versandmechanik"><span class="nr">2</span><span class="nm">Versand Mechanik</span><svg class="ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></button>
   <button type="button" role="menuitemradio" data-room="fortknox"><span class="nr">3</span><span class="nm">Versand Fort-Knox</span><svg class="ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></button>
 </div>
@@ -971,7 +969,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.07', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.08', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -981,12 +979,11 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   setTimeout(() => { const sp = $('splash'); if (sp) sp.remove(); }, 2000);
 
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
-  // silent: true = Update ohne Fenster „Was ist neu“ (nur wenn Kadir Atak das so will)
+  // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.07', from: '3.06',
+    version: '3.08', from: '3.07',
     items: [
-      ['Nächste Chargen', 'Unter dem Charge-Feld stehen jetzt die nächsten drei fortlaufenden Chargen nach der letzten Charge dieses Modells, z. B. 27334, 27335, 27336. Antippen genügt, auch ohne Tastatur.'],
-      ['Ruhiges Fenster', 'Die Vorschläge haben einen festen Platz. Das Fenster springt beim Tippen und Eintragen nicht mehr.'],
+      ['Neuer Name', 'Der erste Raum heißt jetzt „Hauptansicht“. Plan, Modelle und Chargen bleiben genau wie bisher.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1297,7 +1294,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 
   // ---------- Räume ----------
   // Raum 1 ist der bisherige Plan, Raum 2 und 3 bekommen ihren Plan (eigene Modelle und Regeln) später
-  const ROOMS = [{ id: 'knorr', name: 'Knorr-Ansicht' }, { id: 'versandmechanik', name: 'Versand Mechanik' }, { id: 'fortknox', name: 'Versand Fort-Knox' }];
+  const ROOMS = [{ id: 'haupt', name: 'Hauptansicht' }, { id: 'versandmechanik', name: 'Versand Mechanik' }, { id: 'fortknox', name: 'Versand Fort-Knox' }];
   const ROOM_KEY = 'gassenplan-raum';
   let room = ROOMS[0].id;
   try { const r = localStorage.getItem(ROOM_KEY); if (ROOMS.some(x => x.id === r)) room = r; } catch (_) {}
@@ -1377,7 +1374,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // ---------- Suche ausklappen ----------
   function openSearch() {
     if (state.current) close();
-    if (room !== ROOMS[0].id) setRoom(ROOMS[0].id);   // gesucht wird vorerst nur in der Knorr-Ansicht
+    if (room !== ROOMS[0].id) setRoom(ROOMS[0].id);   // gesucht wird vorerst nur in der Hauptansicht
     $('search-panel').hidden = false;
     $('search-scrim').hidden = false;
     $('q').focus();

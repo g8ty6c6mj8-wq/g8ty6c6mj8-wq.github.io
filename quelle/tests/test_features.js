@@ -21,26 +21,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // --- F3: Format ---
   await gasse(12).click(); await p.waitForTimeout(400);
-  await p.getByRole('button', { name: '+ 854' }).click(); await p.fill('#place-charge', '2743l'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(200);
-  check('F3: „2743l“ (Buchstabe l) wird nicht gespeichert, Rückfrage erscheint', !(await entry(12, '854')) && /5 Ziffern/.test(await p.locator('.newplace .fmtwarn').innerText()));
+  await p.getByRole('button', { name: '+ 101' }).click(); await p.fill('#place-charge', '2743l'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(200);
+  check('F3: „2743l“ (Buchstabe l) wird nicht gespeichert, Rückfrage erscheint', !(await entry(12, '101')) && /5 Ziffern/.test(await p.locator('.newplace .fmtwarn').innerText()));
   await p.locator('.newplace .fmtwarn').getByRole('button', { name: 'Korrigieren' }).click();
   check('F3: „Korrigieren“ schließt die Rückfrage, Feld aktiv', await p.locator('.newplace .fmtwarn').isHidden() && await p.evaluate(() => document.activeElement.id === 'place-charge'));
   await p.fill('#place-charge', '27431'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(250);
-  check('F3: 5 Ziffern werden ohne Rückfrage gespeichert', JSON.stringify((await entry(12, '854') || {}).chargen) === '["27431"]');
-  const card = p.locator('.model', { hasText: '854' });
+  check('F3: 5 Ziffern werden ohne Rückfrage gespeichert', JSON.stringify((await entry(12, '101') || {}).chargen) === '["27431"]');
+  const card = p.locator('.model', { hasText: '101' });
   await card.locator('input').fill('123'); await card.locator('input').press('Enter'); await p.waitForTimeout(200);
   await card.locator('.fmtwarn').getByRole('button', { name: 'Trotzdem eintragen' }).click(); await p.waitForTimeout(250);
-  check('F3: Ausnahme „123“ mit „Trotzdem eintragen“ gespeichert', JSON.stringify((await entry(12, '854')).chargen) === '["27431","123"]');
+  check('F3: Ausnahme „123“ mit „Trotzdem eintragen“ gespeichert', JSON.stringify((await entry(12, '101')).chargen) === '["27431","123"]');
 
   // --- V2: Vorschläge ---
   await card.locator('input').fill('27432'); await card.locator('input').press('Enter'); await p.waitForTimeout(250);
   await card.locator('input').fill('27435'); await card.locator('input').press('Enter'); await p.waitForTimeout(250);
-  await place('855', '27499');
+  await place('102', '27499');
   await p.click('#close'); await p.waitForTimeout(400); await gasse(13).click(); await p.waitForTimeout(400);
-  await p.getByRole('button', { name: '+ 854' }).click(); await p.waitForTimeout(200);
+  await p.getByRole('button', { name: '+ 101' }).click(); await p.waitForTimeout(200);
   let sug = await p.locator('.newplace .sugg').innerText().catch(() => '');
   check('V2: Nach der letzten Charge 27435 kommen 27436, 27437, 27438', /27436/.test(sug) && /27437/.test(sug) && /27438/.test(sug) && !/27439/.test(sug), sug.replace(/\n/g, ' '));
-  check('V2: … nur nach Modell 854 (nicht 855), Ausnahme 123 zählt nicht', !/2750/.test(sug) && !/124/.test(sug));
+  check('V2: … nur nach Modell 101 (nicht 102), Ausnahme 123 zählt nicht', !/2750/.test(sug) && !/124/.test(sug));
   const top = () => p.evaluate(() => Math.round(document.querySelector('.sheet').getBoundingClientRect().top));
   const sh = () => p.evaluate(() => Math.round(document.querySelector('.newplace .sugg').getBoundingClientRect().height));
   await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(100);
@@ -53,8 +53,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   check('V2: Nach „2743“ passen weiter alle drei', /27436/.test(sug) && /27438/.test(sug));
   await p.fill('#place-charge', '');
   await p.locator('.newplace .sugg').getByRole('button', { name: 'Charge 27436 eintragen' }).click(); await p.waitForTimeout(250);
-  check('V2: Antippen eines Vorschlags trägt direkt ein', JSON.stringify((await entry(13, '854') || {}).chargen) === '["27436"]');
-  sug = await p.locator('.model', { hasText: '854' }).locator('.sugg').innerText().catch(() => '');
+  check('V2: Antippen eines Vorschlags trägt direkt ein', JSON.stringify((await entry(13, '101') || {}).chargen) === '["27436"]');
+  sug = await p.locator('.model', { hasText: '101' }).locator('.sugg').innerText().catch(() => '');
   check('V2: Danach schlägt die Karte 27437, 27438, 27439 vor', /27437/.test(sug) && /27439/.test(sug) && !/27436/.test(sug), sug.replace(/\n/g, ' '));
 
   // --- V1: Umlagern + F1 Rückgängig ---
@@ -62,33 +62,33 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await card.getByRole('button', { name: 'Verschieben' }).click(); await p.waitForTimeout(200);
   check('V1: Auswahl der Zielgasse erscheint, eigene Gasse gesperrt', await p.locator('.movebox').isVisible() && await p.locator('.movebox .mv[aria-label="Nach Gasse 12"]').isDisabled() && /4 Chargen ziehen mit/.test(await p.locator('.movebox').innerText()));
   await p.locator('.movebox .mv[aria-label="Nach Gasse 21"]').click(); await p.waitForTimeout(300);
-  let a = await entry(12, '854'), b = await entry(21, '854');
-  check('V1: Modell 854 mit allen 4 Chargen in Gasse 21, Gasse 12 frei davon', !a && b && b.chargen.length === 4, JSON.stringify(b && b.chargen));
-  check('V1: Plan zeigt 854 jetzt in Gasse 21', /854/.test(await gasse(21).innerText()) && !/854/.test(await gasse(12).innerText()));
+  let a = await entry(12, '101'), b = await entry(21, '101');
+  check('V1: Modell 101 mit allen 4 Chargen in Gasse 21, Gasse 12 frei davon', !a && b && b.chargen.length === 4, JSON.stringify(b && b.chargen));
+  check('V1: Plan zeigt 101 jetzt in Gasse 21', /101/.test(await gasse(21).innerText()) && !/101/.test(await gasse(12).innerText()));
   check('F1: Meldung „verschoben“ mit „Rückgängig“', /verschoben nach Gasse 21/.test(await p.locator('#toast').innerText()) && await p.locator('#toast .undo').isVisible());
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
-  a = await entry(12, '854'); b = await entry(21, '854');
+  a = await entry(12, '101'); b = await entry(21, '101');
   check('F1: Rückgängig holt das Modell zurück nach Gasse 12', a && a.chargen.length === 4 && !b);
-  // Zusammenführen: 854 nach Gasse 13, wo schon 854 steht (keine doppelt)
+  // Zusammenführen: 101 nach Gasse 13, wo schon 101 steht (keine doppelt)
   await card.getByRole('button', { name: 'Verschieben' }).click(); await p.locator('.movebox .mv[aria-label="Nach Gasse 13"]').click(); await p.waitForTimeout(300);
-  b = await entry(13, '854');
+  b = await entry(13, '101');
   check('V1: Steht dort dasselbe Modell, werden die Chargen zusammengeführt (keine doppelt)', b && JSON.stringify(b.chargen) === '["27436","27431","123","27432","27435"]', JSON.stringify(b && b.chargen));
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
-  check('V1: Rückgängig stellt beide Gassen wie vorher her', JSON.stringify((await entry(13, '854')).chargen) === '["27436"]' && (await entry(12, '854')).chargen.length === 4);
+  check('V1: Rückgängig stellt beide Gassen wie vorher her', JSON.stringify((await entry(13, '101')).chargen) === '["27436"]' && (await entry(12, '101')).chargen.length === 4);
   // Mittig
   await card.getByRole('button', { name: 'Verschieben' }).click(); await p.getByRole('button', { name: 'Mittig zwischen zwei Gassen …' }).click();
   await p.locator('.movebox .mv[aria-label="Nach mittig 4/5"]').click(); await p.waitForTimeout(300);
-  check('V1: Verschieben auf einen Zwischenplatz (mittig 4/5)', !!(await entry(4.5, '854')) && !(await entry(12, '854')));
+  check('V1: Verschieben auf einen Zwischenplatz (mittig 4/5)', !!(await entry(4.5, '101')) && !(await entry(12, '101')));
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
   // F1: Modell löschen und Charge löschen rückgängig
   await card.getByRole('button', { name: 'Entfernen', exact: true }).click(); await wait(500); await p.getByRole('button', { name: 'Wirklich entfernen?' }).click(); await p.waitForTimeout(300);
-  check('F1: Modell gelöscht, „Rückgängig“ sichtbar', !(await entry(12, '854')) && await p.locator('#toast .undo').isVisible());
+  check('F1: Modell gelöscht, „Rückgängig“ sichtbar', !(await entry(12, '101')) && await p.locator('#toast .undo').isVisible());
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
-  check('F1: Rückgängig nach Löschen: Modell mit allen Chargen zurück', (await entry(12, '854') || { chargen: [] }).chargen.length === 4);
+  check('F1: Rückgängig nach Löschen: Modell mit allen Chargen zurück', (await entry(12, '101') || { chargen: [] }).chargen.length === 4);
   await card.getByRole('button', { name: 'Charge 27432' }).click(); await wait(500); await card.getByRole('button', { name: 'Charge 27432 löschen' }).click(); await p.waitForTimeout(300);
-  check('F1: Charge gelöscht', !(await entry(12, '854')).chargen.includes('27432'));
+  check('F1: Charge gelöscht', !(await entry(12, '101')).chargen.includes('27432'));
   await p.locator('#toast .undo').click(); await p.waitForTimeout(300);
-  check('F1: Rückgängig: Charge wieder an derselben Stelle', JSON.stringify((await entry(12, '854')).chargen) === '["27431","123","27432","27435"]', JSON.stringify((await entry(12, '854')).chargen));
+  check('F1: Rückgängig: Charge wieder an derselben Stelle', JSON.stringify((await entry(12, '101')).chargen) === '["27431","123","27432","27435"]', JSON.stringify((await entry(12, '101')).chargen));
   await p.waitForTimeout(5200);
   check('F1: Meldung verschwindet nach 5 Sekunden', await p.locator('#toast').isHidden());
   await p.click('#close'); await p.waitForTimeout(400);

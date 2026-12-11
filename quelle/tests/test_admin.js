@@ -55,7 +55,7 @@ const remoteKeys = () => remote.content ? Object.keys(JSON.parse(remote.content)
   await settings(A.p, false);
   await A.p.waitForTimeout(1500); await syncBtn(B.p);
   // Änderungen auf beiden Handys
-  await add(A.p, 5, '793', 'C-777');
+  await add(A.p, 5, '201', 'C-777');
   await gasse(B.p, 12).click(); await B.p.locator('#sheet-body .chip.belegt').click(); await B.p.click('#close'); await B.p.waitForTimeout(400);
   await A.p.waitForTimeout(2000); await B.p.waitForTimeout(500); await syncBtn(B.p); await syncBtn(A.p);
   // A öffnet den Verlauf
@@ -72,7 +72,7 @@ const remoteKeys = () => remote.content ? Object.keys(JSON.parse(remote.content)
   const right = await B.p.locator('#admin-view').isVisible();
   const remoteText = remote.content || '';
   // Zeitstempel nicht mitprüfen: darin kann eine Modellnummer zufällig vorkommen (z. B. 1793…)
-  const plain = ['793', 'C-777', 'Belegt', 'Gasse'].filter(w => JSON.stringify((JSON.parse(remoteText).log || []).map(({ ts, ...rest }) => rest)).includes(w));
+  const plain = ['201', 'C-777', 'Belegt', 'Gasse'].filter(w => JSON.stringify((JSON.parse(remoteText).log || []).map(({ ts, ...rest }) => rest)).includes(w));
   const logCount = (JSON.parse(remoteText).log || []).length;
   console.log(JSON.stringify({ st0, st1, logA, versions, wrong, right, logCount, klartextImLog: plain }, null, 1));
   console.log('Fehler:', errs);

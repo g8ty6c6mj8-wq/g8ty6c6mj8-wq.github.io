@@ -1,7 +1,7 @@
 # Gassenplan – Stil-Zettel
 
 Feste Werte fürs Aussehen. Neue Teile der App halten sich daran; Abweichungen nur nach Rücksprache
-mit Kadir Atak. Die Werte stehen als Variablen oben in `quelle/gassenplan.html` (`:root`).
+mit dem Inhaber. Die Werte stehen als Variablen oben in `quelle/gassenplan.html` (`:root`).
 
 ## Farben
 
@@ -37,7 +37,7 @@ Fehler, die Speichern verhindern: rote Schrift. Gelb nie für reine Deko.
 
 - Eingaben liegen nie hinter der Tastatur (Fenster rutschen hoch).
 - Jede Speicher-Aktion bestätigt kurz oben („… eingetragen“).
-- Texte in der App: Deutsch, einfach, ohne Technik. Räume: „Knorr-Ansicht“, „Versand Mechanik“, „Versand Fort-Knox“.
+- Texte in der App: Deutsch, einfach, ohne Technik. Räume: „Hauptansicht“, „Versand Mechanik“, „Versand Fort-Knox“.
 
 ## Bekannte Abweichungen (Altbestand)
 

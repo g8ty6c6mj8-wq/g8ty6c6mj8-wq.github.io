@@ -9,11 +9,11 @@ const { chromium } = require(require('child_process').execSync('npm root -g').to
   console.log('Höhen vorher:', await heights());
   const open = async name => { await page.getByRole('button', { name }).first().click(); };
   const add = async (m, c) => { await page.getByRole('button', { name: '+ ' + m }).click(); await page.fill('#place-charge', c || 'T-1'); await page.locator('.newplace').getByRole('button', { name: 'Eintragen', exact: true }).click(); const t = page.locator('.fmtwarn:not([hidden]) .btn.primary'); if (await t.count()) await t.click(); };
-  await open(/^Zwischen Gasse 4 und 5/); await add('091', '11870'); await add('092', '11902'); await page.click('#close');
-  await open(/^Gasse 4,/); await add('854', 'A55, A56'); await add('855', '7781'); await page.click('#close');
-  await open(/^Gasse 5,/); await add('793', 'C-777'); await page.click('#close');
-  await open(/^Gasse 6,/); await add('854', '1'); await add('855', '2'); await add('588', '3'); await page.click('#close');
-  await open(/^Zwischen Gasse 26 und 27/); await add('855', '30311'); await page.click('#close');
+  await open(/^Zwischen Gasse 4 und 5/); await add('301', '11870'); await add('302', '11902'); await page.click('#close');
+  await open(/^Gasse 4,/); await add('101', 'A55, A56'); await add('102', '7781'); await page.click('#close');
+  await open(/^Gasse 5,/); await add('201', 'C-777'); await page.click('#close');
+  await open(/^Gasse 6,/); await add('101', '1'); await add('102', '2'); await add('402', '3'); await page.click('#close');
+  await open(/^Zwischen Gasse 26 und 27/); await add('102', '30311'); await page.click('#close');
   console.log('Höhen nachher:', await heights());
   const pos = await page.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
     const g = t => [...document.querySelectorAll('.g:not(.half)')].find(x => x.querySelector('.plate').textContent === t).getBoundingClientRect();

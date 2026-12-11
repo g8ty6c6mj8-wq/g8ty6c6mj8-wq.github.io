@@ -24,7 +24,7 @@ const fs = require('fs');
       await page.screenshot({ path: 'ui-light-settings.png' });
       await page.click('#close-settings'); await page.waitForTimeout(500);
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.getByRole('button', { name: '855', exact: true }).click(); await page.waitForTimeout(500);
+      await page.getByRole('button', { name: '102', exact: true }).click(); await page.waitForTimeout(500);
       await page.screenshot({ path: 'ui-light-filter.png' });
     }
     console.log(scheme, errs);

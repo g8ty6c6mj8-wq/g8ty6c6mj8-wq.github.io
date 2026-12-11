@@ -46,7 +46,7 @@ const remoteKeys = () => remote.content ? Object.keys(JSON.parse(remote.content)
   const phone = async name => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route('https://api.github.com/**', handler); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message)); await p.goto('http://localhost:8766/'); await p.waitForTimeout(1800); if (await p.locator('#news-close').count()) await p.click('#news-close'); return { ctx, p }; };
   const B = await phone('B'), A = await phone('A');
   // B hat schon eigene Einträge (vor dem Verbinden)
-  await add(B.p, 12, '854', 'B-1'); await add(B.p, 3, '091', 'B-2');
+  await add(B.p, 12, '101', 'B-1'); await add(B.p, 3, '301', 'B-2');
   // falscher Schlüssel
   await connect(B.p, 'github_pat_FALSCH');
   console.log('1 Falscher Schlüssel:', await B.p.locator('#syncline').innerText(), '| Formular aktiv:', !(await B.p.locator('#sync-form').evaluate(f => f.hidden)));
@@ -55,7 +55,7 @@ const remoteKeys = () => remote.content ? Object.keys(JSON.parse(remote.content)
   await connect(A.p, TOKEN);
   console.log('3 A verbunden, A Gasse 12:', JSON.stringify(await gasse(A.p, 12).innerText()), '| A Gasse 27:', JSON.stringify(await gasse(A.p, 27).innerText()));
   // A trägt ein, B gleicht ab
-  await add(A.p, 5, '793', 'A-1'); await A.p.waitForTimeout(1800);
+  await add(A.p, 5, '201', 'A-1'); await A.p.waitForTimeout(1800);
   await syncBtn(B.p);
   console.log('4 B sieht A-Eintrag, Gasse 5:', JSON.stringify(await gasse(B.p, 5).innerText()));
   // Löschen auf A kommt bei B an
@@ -64,7 +64,7 @@ const remoteKeys = () => remote.content ? Object.keys(JSON.parse(remote.content)
   console.log('5 Nach Löschen auf A, B Gasse 12:', JSON.stringify(await gasse(B.p, 12).innerText()), '| Remote:', remoteKeys());
   // Netz weg: beide tragen ein, ohne sich abzugleichen
   remote.down = true;
-  await add(A.p, 20, '855', 'A-gleich'); await add(B.p, 21, '794', 'B-gleich'); await add(B.p, 8, '588', 'OFF-1');
+  await add(A.p, 20, '102', 'A-gleich'); await add(B.p, 21, '202', 'B-gleich'); await add(B.p, 8, '402', 'OFF-1');
   await A.p.waitForTimeout(1800);
   console.log('6 Ohne Netz, B:', await B.p.locator('#syncline').innerText(), '|', await B.p.locator('#syncline').getAttribute('title'));
   // Netz zurück: beide gleichzeitig
