@@ -971,7 +971,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.10', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.11', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -983,10 +983,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.10', from: '3.09',
+    version: '3.11', from: '3.10',
     items: [
-      ['Vorschläge mit Jahreszahl', 'Die Vorschläge zählen jetzt nur die ersten 3 Ziffern weiter, hinten bleibt das Jahr: nach 33326 kommen 33426, 33526 und 33626.'],
-      ['Neues Jahr', 'Ab Januar zählen nur Chargen mit der neuen Jahreszahl. Die erste Charge des Jahres trägt man selbst ein, danach kommen wieder Vorschläge.'],
+      ['Suche nach Charge sortiert', 'Wer ein Modell sucht, sieht die Treffer jetzt nach Charge geordnet: die kleinste Charge steht ganz oben.'],
+      ['Älteste zuerst', 'Bei verschiedenen Jahren kommt das ältere Jahr zuerst, z. B. 99925 vor 00126.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1120,6 +1120,14 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   $('lane-l').innerHTML = chev('M3 9l4-4 4 4').repeat(7);   // links: nach vorne (oben)
   $('lane-r').innerHTML = chev('M3 5l4 4 4-4').repeat(7);   // rechts: nach hinten (unten)
 
+  // Reihenfolge von Chargen: 5 Ziffern = 3 Ziffern Nummer + 2 Ziffern Jahr, also erst nach Jahr, dann nach
+  // Nummer (99925 vor 00126). Ausnahmen (andere Form) danach, Plätze ohne Charge ganz am Ende.
+  function chargeOrder(a, b) {
+    const key = c => c === undefined ? [2, 0, ''] : /^\d{5}$/.test(c) ? [0, Number(c.slice(3)) * 1000 + Number(c.slice(0, 3)), c] : [1, 0, c];
+    const x = key(a), y = key(b);
+    return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], 'de', { numeric: true });
+  }
+
   function matches() {
     const q = state.query.trim().toLowerCase();
     if (state.filterModel) return state.placements.filter(p => p.modell === state.filterModel);
@@ -1247,10 +1255,16 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         : 'Nichts gefunden für „' + state.query.trim() + '“.'));
       return;
     }
-    const q = state.query.trim().toLowerCase();
-    hits.slice().sort((a, b) => a.gasse - b.gasse).forEach(p => {
-      const ch = (p.chargen || []);
-      const matchCh = q ? ch.filter(c => c.toLowerCase().includes(q)) : ch;
+    const q = state.filterModel ? '' : state.query.trim().toLowerCase();
+    // Treffer über das Modell: alle Chargen zeigen; Treffer über eine Charge: nur die passenden
+    const shownCh = p => {
+      const ch = (p.chargen || []).slice().sort(chargeOrder);
+      return !q || p.modell.toLowerCase().includes(q) ? ch : ch.filter(c => c.toLowerCase().includes(q));
+    };
+    // Sortiert nach Charge, die kleinste (älteste) zuerst; bei gleicher Charge nach Gasse
+    hits.map(p => ({ p, ch: shownCh(p) }))
+      .sort((a, b) => chargeOrder(a.ch[0], b.ch[0]) || a.p.gasse - b.p.gasse)
+      .forEach(({ p, ch: matchCh }) => {
       const detail = modelName(p.modell) + (matchCh.length ? ' · Charge ' + matchCh.join(', ') : '');
       res.append(el('button', { type: 'button', class: 'hit', onclick: () => open(p.gasse) },
         el('b', { class: isHalf(p.gasse) ? 'half' : '' }, label(p.gasse)), el('span', {}, (isHalf(p.gasse) ? 'Mittig · ' : '') + detail)));
