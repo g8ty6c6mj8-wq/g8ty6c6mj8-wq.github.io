@@ -6,6 +6,11 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.14 · Alpha · 11.12.2026
+- Suche: Hinweis „Sortiert nach Charge: kleinste oben, größte unten“ über den Ergebnissen
+- Gasse 19 und 20 enden auf jedem Handy ganz unten auf einer Linie (auch wenn der Plan verkleinert ist)
+- Suche: Knopf „Fertig“ bleibt bei langen Trefferlisten unten sichtbar
+
 ## 3.13 · Alpha · 11.12.2026
 - Weniger Fehltipps: freie Zwischenplätze („+“) ohne vergrößerte Tippfläche, belegte Zwischenplätze nur so breit wie ihr Inhalt, am äußeren Rand
 - Angetippte Gasse leuchtet kurz gelb auf

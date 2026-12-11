@@ -23,8 +23,10 @@ const URL = 'file://' + process.cwd() + '/site/index.html';
   await put(9, '101', ['7']);
   await put(10, '101', ['20026']);
   await put(6, '102', ['00126']);
+  let hint = '';
   const hits = async q => {
     await p.click('#open-search'); await p.waitForTimeout(300); await p.fill('#q', q); await p.waitForTimeout(300);
+    hint = await p.locator('#results .sorthint').innerText().catch(() => '');
     const r = await p.locator('#results .hit').evaluateAll(n => n.map(b => b.innerText.replace(/\s+/g, ' ').trim()));
     await p.click('#search-done'); await p.waitForTimeout(300); return r;
   };
@@ -36,11 +38,20 @@ const URL = 'file://' + process.cwd() + '/site/index.html';
   const lay = await p.evaluate(() => { document.getElementById('search-panel').hidden = false; const h = [...document.querySelectorAll('#results .hit')][1]; const s = h.querySelector('.rest'), b = h.getBoundingClientRect(), r = s.getBoundingClientRect();
     const out = { rechts: Math.round(b.right - r.right), drin: r.right <= b.right && r.left >= b.left, klein: getComputedStyle(s).fontSize }; document.getElementById('search-panel').hidden = true; return out; });
   check('„auch …“ steht rechts in der Zeile, nichts abgeschnitten', lay.drin && lay.rechts < 20 && lay.klein === '13px', JSON.stringify(lay));
+  check('Hinweis über den Ergebnissen: sortiert nach Charge, kleinste oben', /Sortiert nach Charge: kleinste oben, größte unten/.test(hint), hint);
   r = await hits('500');
   check('Suche nach Charge „500“: nur diese Zeile, rechts die übrige Charge der Gasse', r.length === 1 && /^3 Modell 101 · Charge 50026 auch 10026$/.test(r[0]), r.join(' / '));
   r = await hits('26');
   check('Suche nach Chargenteil „26“: auch nach Charge sortiert', r.map(t => t.split(' ')[0]).join(',') === '6,3,10,5,3', r.join(' / '));
   check('… Vorjahres-Charge 99925 erscheint nicht als eigene Zeile', !r.some(t => /Charge 99925/.test(t)));
+  // 3.14: 19 und 20 enden unten auf einer Linie (auch auf dem kleinen iPhone SE mit verkleinertem Plan)
+  for (const [w, h] of [[393, 659], [375, 553], [430, 932]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
+    const b = await p.evaluate(() => { const g = n => [...document.querySelectorAll('.rack > .g')].find(x => x.querySelector('.plate').textContent.trim() === String(n)).getBoundingClientRect();
+      const door = document.querySelector('.cap-door').getBoundingClientRect(); return { g19: Math.round(g(19).bottom), g20: Math.round(g(20).bottom), tuer: Math.round(door.bottom), h: innerHeight }; });
+    check('19 und 20 unten auf einer Linie (' + w + '×' + h + ')', Math.abs(b.g19 - b.g20) <= 1 && b.g19 > b.h - 20 && b.g19 <= b.h && Math.abs(b.tuer - b.g19) < 12, JSON.stringify(b));
+  }
+  await p.setViewportSize({ width: 393, height: 659 }); await p.waitForTimeout(500);
   // 3.13: Rückmeldung beim Antippen, schmale Zwischenplätze
   await gasse(11).click(); await p.waitForTimeout(80);
   check('Angetippte Gasse leuchtet kurz auf', await gasse(11).evaluate(g => g.classList.contains('tap')));

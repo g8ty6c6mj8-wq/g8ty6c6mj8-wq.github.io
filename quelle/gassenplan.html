@@ -174,6 +174,8 @@ button, input { font: inherit; color: inherit; }
 }
 .results { display: flex; flex-direction: column; gap: 6px; animation: rise .25s var(--ease) both; }
 .results .none { font-size: 14px; color: var(--muted); }
+.results .sorthint { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 2px; }
+.results .sorthint .arrow { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--tag); color: var(--ink); font-size: 12px; font-weight: 700; }
 .hit {
   display: flex; align-items: center; gap: 12px; text-align: left;
   min-height: 44px; padding: 6px 12px;
@@ -626,6 +628,10 @@ body { height: 100%; overflow: hidden; display: flex; flex-direction: column; ov
   transition: transform .35s var(--ease);
 }
 .side.left, .side.right, .corridor { grid-row: 1; min-height: 0; }
+/* Beide Seiten und der Hauptgang sind gleich hoch und enden ganz unten: 19 und 20 liegen unten auf einer Linie.
+   --plan-h gleicht die Verkleinerung aus (nach dem Verkleinern genau die freie Höhe). */
+.floor > .side, .floor > .corridor { height: var(--plan-h, auto); }
+.side.right .rack { margin-top: auto; }
 .legend { flex: 0 1 auto; min-height: 0; overflow: hidden; gap: 6px; padding: 8px 9px; margin-bottom: 8px; font-size: 11px; }
 .legend .stats { display: flex; gap: 10px; }
 .legend .stats div { display: block; padding: 0; background: none; box-shadow: none; font-size: 12px; }
@@ -755,7 +761,7 @@ body.room-other .search-btn { visibility: hidden; }
 @keyframes drop-panel { from { opacity: 0; transform: translateY(-12px); } }
 .search-panel-in { max-width: 560px; margin: 0 auto; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
 .search-panel .finder { gap: 10px; }
-.search-panel #search-done { align-self: stretch; }
+.search-panel #search-done { align-self: stretch; position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -10px 0 var(--surface), var(--shadow-1); }   /* bleibt bei langen Listen sichtbar */
 
 /* ---------- Tastatur am Handy: Fenster sitzen über der Tastatur statt dahinter ---------- */
 .sheet { bottom: var(--kb, 0px); }
@@ -974,7 +980,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.13', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.14', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -986,11 +992,11 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.13', from: '3.12',
+    version: '3.14', from: '3.13',
     items: [
-      ['Weniger Fehltipps', 'Tippt man knapp neben einen Zwischenplatz, öffnet sich jetzt die Gasse. Das „+“ und die Zwischenplätze reagieren nur noch, wenn man sie selbst trifft.'],
-      ['Schmalere Zwischenplätze', 'Belegte Zwischenplätze sind nur noch so breit wie ihr Inhalt und sitzen am äußeren Rand, weg von der Gassennummer. Die Gasse daneben bleibt frei antippbar.'],
-      ['Sichtbarer Tipp', 'Die angetippte Gasse leuchtet kurz gelb auf. So merkt man sofort, wenn man daneben getroffen hat.'],
+      ['Sortierung erklärt', 'Über den Suchergebnissen steht jetzt: „Sortiert nach Charge: kleinste oben, größte unten“.'],
+      ['19 und 20 unten', 'Gasse 19 und Gasse 20 liegen auf jedem Handy ganz unten auf einer Linie.'],
+      ['Fertig immer sichtbar', 'Bei langen Trefferlisten bleibt der Knopf „Fertig“ unten stehen.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1270,6 +1276,9 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
       if (!shown.length) rows.push({ p, c: undefined, rest: all });
       shown.forEach(c => rows.push({ p, c, rest: all.filter(x => x !== c) }));
     });
+    // Hinweis oben: die Liste ist von selbst nach Charge sortiert (nicht bei „Belegt“, dort gibt es keine Chargen)
+    if (rows.some(r => r.c !== undefined)) res.append(el('div', { class: 'sorthint', role: 'note' },
+      el('span', { class: 'arrow', 'aria-hidden': 'true' }, '↓'), 'Sortiert nach Charge: kleinste oben, größte unten'));
     rows.sort((a, b) => chargeOrder(a.c, b.c) || a.p.gasse - b.p.gasse).forEach(({ p, c, rest }) => {
       const detail = modelName(p.modell) + (c !== undefined ? ' · Charge ' + c : '');
       res.append(el('button', { type: 'button', class: 'hit', onclick: () => open(p.gasse) },
@@ -1771,6 +1780,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     } else row = fits;
     floor.style.setProperty('--row', row + 'px');
     floor.style.setProperty('--fit', scale.toFixed(3));
+    floor.style.setProperty('--plan-h', (floor.clientHeight / scale).toFixed(1) + 'px');
     floor.dataset.fit = scale.toFixed(3);
   }
   function render() { renderPlan(); fitRows(); renderFinder(); renderSheet(); }
