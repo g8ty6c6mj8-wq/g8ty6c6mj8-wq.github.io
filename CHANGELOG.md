@@ -6,6 +6,10 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.13 · Alpha · 11.12.2026
+- Weniger Fehltipps: freie Zwischenplätze („+“) ohne vergrößerte Tippfläche, belegte Zwischenplätze nur so breit wie ihr Inhalt, am äußeren Rand
+- Angetippte Gasse leuchtet kurz gelb auf
+
 ## 3.12 · Alpha · 11.12.2026
 - Suche: jede Charge eine eigene Zeile (sortiert, kleinste zuerst), rechts klein die übrigen Chargen derselben Gasse
 - Suchfeld: doppeltes × entfernt (nur noch das eigene zum Leeren)

@@ -100,15 +100,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   check('F1: Meldung verschwindet nach 5 Sekunden', await p.locator('#toast').isHidden());
   await p.click('#close'); await p.waitForTimeout(400);
 
-  // --- D1: Tippfläche „+“ ---
+  // --- D1 (ab 3.13): „+“ reagiert nur auf sich selbst, Tipps daneben landen in der Gasse ---
   const hit = await p.evaluate(() => {
     const b = [...document.querySelectorAll('.g.half.free')][5]; const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const at = (dx, dy) => { const e = document.elementFromPoint(cx + dx, cy + dy); return e === b || b.contains(e); };
-    const row = document.querySelector('.rack > .g').getBoundingClientRect().height;
-    return { punkt: Math.round(r.width), seitlich: at(-18, 0), oben: at(0, -9), unten: at(0, 9), gasseMitte: !at(0, row / 2) };
+    const gAt = (dx, dy) => { const e = document.elementFromPoint(cx + dx, cy + dy); return e && e.closest('.g'); };
+    const isRack = g => g && !g.classList.contains('half');
+    return { punkt: Math.round(r.width), mitte: gAt(0, 0) === b, seitlich: isRack(gAt(b.closest('.side.left') ? 12 : -12, 0)), oben: isRack(gAt(0, -9)), unten: isRack(gAt(0, 9)) };
   });
-  check('D1: „+“ nimmt Tipps bis 18 Pixel daneben und 9 Pixel darüber/darunter an', hit.seitlich && hit.oben && hit.unten, JSON.stringify(hit));
-  check('D1: Mitte der Gasse bleibt der Gasse', hit.gasseMitte);
+  check('D1: „+“ selbst ist antippbar', hit.mitte, JSON.stringify(hit));
+  check('D1: Tipps 12 Pixel daneben und 9 Pixel darüber/darunter landen in der Gasse', hit.seitlich && hit.oben && hit.unten);
   await ctx.close();
 
   // --- D3: Querformat ---

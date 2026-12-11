@@ -328,23 +328,19 @@ button, input { font: inherit; color: inherit; }
 }
 .side.right .g.half.free { right: 6px; }
 .side.left .g.half.free { left: 6px; }
-/* Tippfläche größer als der Punkt: etwa 44 Pixel breit am Bildschirm (der Plan ist ggf. verkleinert),
-   in der Höhe höchstens 40 % einer Gasse, damit die Gasse selbst gut antippbar bleibt */
-.g.half.free::before {
-  content: ""; position: absolute;
-  inset: calc(7px - min(22px / var(--fit, 1), var(--row, 40px) * .4)) calc(7px - 24px / var(--fit, 1));
-}
+/* Der Punkt reagiert nur auf sich selbst (keine vergrößerte Tippfläche), damit Tipps daneben in der Gasse landen */
 .g.half.free::after { content: "+"; font-size: 11px; line-height: 1; font-weight: 700; color: var(--muted); }
 .g.half.free > * { display: none; }
 .g.half.free:active { transform: translateY(-50%) scale(.85); }
-/* belegter Zwischenplatz: blaue Leiste im Bereich der Modelle, Schild am äußeren Ende */
+/* belegter Zwischenplatz: so breit wie sein Inhalt, am äußeren Rand (weg von der Gassennummer),
+   damit die Gassen daneben frei antippbar bleiben */
 .g.half:not(.free) {
   height: auto; min-height: 16px; border-radius: 5px;
   border: 1px solid var(--seam-line); background: var(--seam-bg);
   box-shadow: 0 2px 6px color-mix(in srgb, var(--seam-line) 22%, transparent);
 }
-.side.right .g.half:not(.free) { left: 31px; right: 3px; flex-direction: row-reverse; }
-.side.left .g.half:not(.free) { left: 3px; right: 31px; flex-direction: row; }
+.side.right .g.half:not(.free) { left: auto; right: 3px; max-width: calc(100% - 34px); flex-direction: row-reverse; }
+.side.left .g.half:not(.free) { left: 3px; right: auto; max-width: calc(100% - 34px); flex-direction: row; }
 .g.half:not(.free) .plate {
   align-self: center; height: 14px; line-height: 14px; margin: 0 2px; padding: 0 4px; border-radius: 3px;
   background: var(--seam-line); color: var(--seam-ink); font-size: 11px; font-weight: 700;
@@ -651,7 +647,7 @@ body { height: 100%; overflow: hidden; display: flex; flex-direction: column; ov
 /* kompaktere Einträge, damit 19 Gassen auf den Bildschirm passen */
 .g .t { line-height: 15px; }
 .g.half:not(.free) { min-height: 15px; }
-.g.half:not(.free) .t { line-height: 13px; }
+.g.half:not(.free) .t { line-height: 13px; }   /* nicht flacher: sonst würden Modellnummern abgeschnitten */
 /* Farben: normale Einträge blau, Zwischenplätze grau */
 :root { --half-bg: #eef1f4; --half-line: #8b97a4; --half-ink: #ffffff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --half-bg: #262e37; --half-line: #75818f; --half-ink: #11151a; } }
@@ -805,6 +801,11 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 .g .t.pop { animation: pop .45s var(--ease) both; }
 .rack > .g.flash { animation: flash 1.4s ease-out; }
 .g.half.flash { animation: glow 1.4s ease-out; }
+/* Rückmeldung beim Antippen: die getroffene Gasse leuchtet kurz gelb auf */
+@keyframes tap { from { background-color: color-mix(in srgb, var(--mark) 55%, transparent); } }
+@keyframes taphalf { from { box-shadow: 0 0 0 7px color-mix(in srgb, var(--mark) 60%, transparent); } }
+.rack > .g.tap { animation: tap .7s ease-out; }
+.g.half.tap { animation: taphalf .7s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -973,7 +974,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.12', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.13', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -985,11 +986,11 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.12', from: '3.11',
+    version: '3.13', from: '3.12',
     items: [
-      ['Jede Charge eine Zeile', 'In der Suche steht jetzt jede Charge in einer eigenen Zeile, die kleinste ganz oben. Hat eine Gasse zwei Chargen, kommt sie zweimal vor.'],
-      ['Rest der Gasse', 'Rechts daneben steht klein, welche Chargen sonst noch in dieser Gasse stehen.'],
-      ['Suchfeld', 'Im Suchfeld gibt es nur noch ein × zum Leeren.'],
+      ['Weniger Fehltipps', 'Tippt man knapp neben einen Zwischenplatz, öffnet sich jetzt die Gasse. Das „+“ und die Zwischenplätze reagieren nur noch, wenn man sie selbst trifft.'],
+      ['Schmalere Zwischenplätze', 'Belegte Zwischenplätze sind nur noch so breit wie ihr Inhalt und sitzen am äußeren Rand, weg von der Gassennummer. Die Gasse daneben bleibt frei antippbar.'],
+      ['Sichtbarer Tipp', 'Die angetippte Gasse leuchtet kurz gelb auf. So merkt man sofort, wenn man daneben getroffen hat.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1105,7 +1106,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const b = el('button', { type: 'button', class: 'g' + (isHalf(n) ? ' half free' : ''), 'aria-pressed': 'false' },
       el('span', { class: 'plate' }, label(n)),
       el('span', { class: 'bays' }));
-    b.addEventListener('click', () => { if (state.current && typingDraft()) return; state.current === n ? close() : open(n); });
+    b.addEventListener('click', () => { if (state.current && typingDraft()) return; if (state.current === n) return close(); retrigger(b, 'tap'); open(n); });
     buttons[n] = b;
     return b;
   }
