@@ -141,6 +141,7 @@ button, input { font: inherit; color: inherit; }
   border: 0; background: transparent; outline: none; font-size: 16px;
 }
 .search input::placeholder { color: var(--muted); }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }   /* nur das eigene × zeigen */
 .search .clear {
   border: 0; background: var(--tag); color: var(--muted); border-radius: 50%;
   width: 24px; height: 24px; cursor: pointer; font-size: 15px; line-height: 1;
@@ -186,6 +187,7 @@ button, input { font: inherit; color: inherit; }
 }
 .hit b.half { background: var(--seam-line); color: var(--seam-ink); }
 .hit span { min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.hit .rest { margin-left: auto; flex: 0 1 auto; min-width: 0; text-align: right; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 /* Hallen-Enden */
 .end {
@@ -971,7 +973,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.11', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.12', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -983,10 +985,11 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.11', from: '3.10',
+    version: '3.12', from: '3.11',
     items: [
-      ['Suche nach Charge sortiert', 'Wer ein Modell sucht, sieht die Treffer jetzt nach Charge geordnet: die kleinste Charge steht ganz oben.'],
-      ['Älteste zuerst', 'Bei verschiedenen Jahren kommt das ältere Jahr zuerst, z. B. 99925 vor 00126.'],
+      ['Jede Charge eine Zeile', 'In der Suche steht jetzt jede Charge in einer eigenen Zeile, die kleinste ganz oben. Hat eine Gasse zwei Chargen, kommt sie zweimal vor.'],
+      ['Rest der Gasse', 'Rechts daneben steht klein, welche Chargen sonst noch in dieser Gasse stehen.'],
+      ['Suchfeld', 'Im Suchfeld gibt es nur noch ein × zum Leeren.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1256,18 +1259,22 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
       return;
     }
     const q = state.filterModel ? '' : state.query.trim().toLowerCase();
-    // Treffer über das Modell: alle Chargen zeigen; Treffer über eine Charge: nur die passenden
-    const shownCh = p => {
-      const ch = (p.chargen || []).slice().sort(chargeOrder);
-      return !q || p.modell.toLowerCase().includes(q) ? ch : ch.filter(c => c.toLowerCase().includes(q));
-    };
-    // Sortiert nach Charge, die kleinste (älteste) zuerst; bei gleicher Charge nach Gasse
-    hits.map(p => ({ p, ch: shownCh(p) }))
-      .sort((a, b) => chargeOrder(a.ch[0], b.ch[0]) || a.p.gasse - b.p.gasse)
-      .forEach(({ p, ch: matchCh }) => {
-      const detail = modelName(p.modell) + (matchCh.length ? ' · Charge ' + matchCh.join(', ') : '');
+    // Treffer über das Modell: alle Chargen; Treffer über eine Charge: nur die passenden.
+    // Jede Charge bekommt eine eigene Zeile, sortiert (kleinste zuerst); rechts klein die übrigen
+    // Chargen derselben Gasse. Steht ein Modell ohne Charge, gibt es eine Zeile ohne Charge.
+    const rows = [];
+    hits.forEach(p => {
+      const all = (p.chargen || []).slice().sort(chargeOrder);
+      const shown = !q || p.modell.toLowerCase().includes(q) ? all : all.filter(c => c.toLowerCase().includes(q));
+      if (!shown.length) rows.push({ p, c: undefined, rest: all });
+      shown.forEach(c => rows.push({ p, c, rest: all.filter(x => x !== c) }));
+    });
+    rows.sort((a, b) => chargeOrder(a.c, b.c) || a.p.gasse - b.p.gasse).forEach(({ p, c, rest }) => {
+      const detail = modelName(p.modell) + (c !== undefined ? ' · Charge ' + c : '');
       res.append(el('button', { type: 'button', class: 'hit', onclick: () => open(p.gasse) },
-        el('b', { class: isHalf(p.gasse) ? 'half' : '' }, label(p.gasse)), el('span', {}, (isHalf(p.gasse) ? 'Mittig · ' : '') + detail)));
+        el('b', { class: isHalf(p.gasse) ? 'half' : '' }, label(p.gasse)),
+        el('span', {}, (isHalf(p.gasse) ? 'Mittig · ' : '') + detail),
+        rest.length > 0 && c !== undefined ? el('small', { class: 'rest', 'aria-label': 'Außerdem in dieser Gasse: Charge ' + rest.join(', ') }, 'auch ' + rest.join(', ')) : null));
       res.lastChild.addEventListener('click', closeSearch);
     });
   }

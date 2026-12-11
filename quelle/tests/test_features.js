@@ -127,6 +127,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     localStorage.setItem('gassenplan-token', 'github_pat_TEST123');
     d.lastSync = Date.now() - 2 * 3600e3; localStorage.setItem('gassenplan-offline-v1', JSON.stringify(d));
   } });
+  await N.p.waitForFunction(() => !!localStorage.getItem('gassenplan-offline-v1'), null, { timeout: 15000 });   // erst neu laden, wenn der Speicher der App angelegt ist
   await N.ctx.route('https://api.github.com/**', r => r.abort('internetdisconnected'));
   await N.p.reload(); await N.p.waitForTimeout(2500); await N.p.evaluate(() => { const n = document.getElementById('news'); if (n) n.remove(); });
   const st = await N.p.locator('#stale').innerText().catch(() => '');

@@ -6,6 +6,10 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.12 · Alpha · 11.12.2026
+- Suche: jede Charge eine eigene Zeile (sortiert, kleinste zuerst), rechts klein die übrigen Chargen derselben Gasse
+- Suchfeld: doppeltes × entfernt (nur noch das eigene zum Leeren)
+
 ## 3.11 · Alpha · 11.12.2026
 - Suchergebnisse nach Charge sortiert, kleinste zuerst (erst nach Jahr, dann nach Nummer); Chargen je Treffer ebenfalls aufsteigend
 

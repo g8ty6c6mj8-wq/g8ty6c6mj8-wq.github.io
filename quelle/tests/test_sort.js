@@ -1,4 +1,4 @@
-// Version 3.11: Suchergebnisse nach Charge sortiert, kleinste (älteste) zuerst
+// Version 3.11/3.12: Suche nach Charge sortiert, jede Charge eine Zeile, rechts die übrigen Chargen der Gasse
 const { chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright');
 const results = []; const check = (name, ok, info) => { results.push(ok); console.log((ok ? 'OK   ' : 'FEHLT') + ' ' + name + (info !== undefined ? ' | ' + info : '')); };
 const URL = 'file://' + process.cwd() + '/site/index.html';
@@ -30,11 +30,17 @@ const URL = 'file://' + process.cwd() + '/site/index.html';
   };
   let r = await hits('101');
   const g = r.map(t => t.split(' ')[0]);
-  check('Suche „101“: Reihenfolge nach kleinster Charge (Vorjahr zuerst, Ausnahme am Ende)', g.join(',') === '8,3,10,5,9', r.join(' / '));
-  check('Treffer über das Modell zeigen alle Chargen, aufsteigend', /10026, 50026/.test(r[1]), r[1]);
+  check('Suche „101“: jede Charge eine Zeile, nach Charge sortiert (Vorjahr zuerst, Ausnahme am Ende)', g.join(',') === '8,3,10,5,3,9', r.join(' / '));
+  check('Zeile zeigt eine Charge, rechts „auch“ die übrigen der Gasse', /Charge 10026 auch 50026$/.test(r[1]) && /Charge 50026 auch 10026$/.test(r[4]), r[1] + ' / ' + r[4]);
+  check('Gasse mit nur einer Charge: kein „auch“', !/auch/.test(r[0]) && !/auch/.test(r[2]));
+  const lay = await p.evaluate(() => { document.getElementById('search-panel').hidden = false; const h = [...document.querySelectorAll('#results .hit')][1]; const s = h.querySelector('.rest'), b = h.getBoundingClientRect(), r = s.getBoundingClientRect();
+    const out = { rechts: Math.round(b.right - r.right), drin: r.right <= b.right && r.left >= b.left, klein: getComputedStyle(s).fontSize }; document.getElementById('search-panel').hidden = true; return out; });
+  check('„auch …“ steht rechts in der Zeile, nichts abgeschnitten', lay.drin && lay.rechts < 20 && lay.klein === '13px', JSON.stringify(lay));
+  r = await hits('500');
+  check('Suche nach Charge „500“: nur diese Zeile, rechts die übrige Charge der Gasse', r.length === 1 && /^3 Modell 101 · Charge 50026 auch 10026$/.test(r[0]), r.join(' / '));
   r = await hits('26');
-  check('Suche nach Chargenteil „26“: auch nach Charge sortiert', r.map(t => t.split(' ')[0]).join(',') === '6,3,10,5', r.join(' / '));
-  check('… zeigt dabei nur die passenden Chargen', !/99925/.test(r.join(' ')));
+  check('Suche nach Chargenteil „26“: auch nach Charge sortiert', r.map(t => t.split(' ')[0]).join(',') === '6,3,10,5,3', r.join(' / '));
+  check('… Vorjahres-Charge 99925 erscheint nicht als eigene Zeile', !r.some(t => /Charge 99925/.test(t)));
   check('Keine Fehler im Browser', !errs.length, errs.join(' | '));
   await browser.close();
   console.log(results.every(Boolean) ? 'ALLES OK (' + results.length + ' Prüfungen)' : 'FEHLER');
