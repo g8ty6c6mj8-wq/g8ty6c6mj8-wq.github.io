@@ -971,7 +971,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.09', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.10', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -983,9 +983,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.09', from: '3.08',
+    version: '3.10', from: '3.09',
     items: [
-      ['Startbild', 'Beim Öffnen steht wieder, wer die App entwickelt hat.'],
+      ['Vorschläge mit Jahreszahl', 'Die Vorschläge zählen jetzt nur die ersten 3 Ziffern weiter, hinten bleibt das Jahr: nach 33326 kommen 33426, 33526 und 33626.'],
+      ['Neues Jahr', 'Ab Januar zählen nur Chargen mit der neuen Jahreszahl. Die erste Charge des Jahres trägt man selbst ein, danach kommen wieder Vorschläge.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1552,16 +1553,19 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     r[nr] = [{ c, t: Date.now() }].concat((r[nr] || []).filter(x => x.c !== c)).slice(0, 30);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (_) {}
   }
-  // Nächste fortlaufende Chargen: nach der letzten (höchsten) Charge dieses Modells die nächsten
-  // drei Nummern, die bei diesem Modell noch nicht eingetragen sind (z. B. 27333 → 27334, 27335, 27336)
+  // Nächste fortlaufende Chargen. Aufbau einer Charge: 3 Ziffern laufende Nummer + 2 Ziffern Jahr
+  // (2026 → …26). Vorgeschlagen werden die nächsten drei Nummern nach der höchsten Nummer dieses Modells
+  // im laufenden Jahr, die bei diesem Modell noch nicht eingetragen sind (z. B. 33326 → 33426, 33526, 33626).
+  // Gibt es im laufenden Jahr noch keine Charge des Modells, gibt es keinen Vorschlag.
   function nextCharges(nr, n = 3) {
     if (!nr || isBelegt(nr)) return [];
+    const yy = String(new Date().getFullYear() % 100).padStart(2, '0');
     const used = new Set(state.placements.filter(p => p.modell === nr).flatMap(p => p.chargen || []));
-    const pool = [...used].concat((readRecent()[nr] || []).map(x => x.c)).filter(c => CHARGE_FORMAT.test(c));
+    const pool = [...used].concat((readRecent()[nr] || []).map(x => x.c)).filter(c => CHARGE_FORMAT.test(c) && c.slice(3) === yy);
     if (!pool.length) return [];
-    let v = Math.max(...pool.map(Number));
+    let v = Math.max(...pool.map(c => Number(c.slice(0, 3))));
     const out = [];
-    for (let i = 0; i < 60 && out.length < n && v < 99999; i++) { v++; const c = String(v).padStart(5, '0'); if (!used.has(c)) out.push(c); }
+    while (out.length < n && v < 999) { v++; const c = String(v).padStart(3, '0') + yy; if (!used.has(c)) out.push(c); }
     return out;
   }
   // Eine Charge hat 5 Ziffern. Anderes wird nach Rückfrage trotzdem angenommen (Ausnahmen).
@@ -1575,7 +1579,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const warn = el('div', { class: 'fmtwarn', role: 'alert', hidden: true });
     const sugg = el('div', { class: 'sugg', hidden: true });
     const reset = () => { need.hidden = true; warn.hidden = true; inp.removeAttribute('aria-invalid'); };
-    const save = c => { reset(); onSave(c, inp); };
+    const save = async c => { reset(); await onSave(c, inp); showSugg(); };   // Feld ist danach leer: Vorschläge wieder zeigen
     const check = c => {
       if (!c) { need.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
       if (!CHARGE_FORMAT.test(c)) {
