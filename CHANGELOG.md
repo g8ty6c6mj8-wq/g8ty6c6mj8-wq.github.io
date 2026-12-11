@@ -6,8 +6,11 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.09 · Alpha · 11.12.2026
+- Startbild nennt wieder den Entwickler: Kadir Atak
+
 ## 3.08 · Alpha · 11.12.2026
-- Erster Raum heißt jetzt „Hauptansicht“, Startbild ohne Namen, Beispieldaten neutral
+- Erster Raum heißt jetzt „Hauptansicht“, Beispieldaten neutral
 
 ## 3.07 · Alpha · 10.12.2026
 - Vorschläge beim Eintragen: die nächsten drei fortlaufenden Chargen nach der letzten Charge des Modells (noch nicht eingetragene Nummern), fest unter dem Feld, auch ohne Tastatur antippbar
@@ -69,7 +72,7 @@ Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `ba
   die Texte stehen in `quelle/gassenplan.html` unter `WHATS_NEW` und werden bei jeder Version angepasst
 
 ## 2.2 · Alpha · 12.10.2026
-- Startbild nennt den Entwickler
+- Startbild nennt den Entwickler: Kadir Atak
 
 ## 2.1 · Alpha · 12.10.2026
 - Mehr Abstand zwischen Zwischenplätzen und den Einträgen der Gassen daneben
