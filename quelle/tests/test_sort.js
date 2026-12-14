@@ -41,9 +41,14 @@ const URL = 'file://' + process.cwd() + '/site/index.html';
   check('Hinweis über den Ergebnissen: sortiert nach Charge, kleinste oben', /Sortiert nach Charge: kleinste oben, größte unten/.test(hint), hint);
   r = await hits('500');
   check('Suche nach Charge „500“: nur diese Zeile, rechts die übrige Charge der Gasse', r.length === 1 && /^3 Modell 101 · Charge 50026 auch 10026$/.test(r[0]), r.join(' / '));
+  // 3.15: Suche nur am Anfang („342“ findet 34226, nicht 33426 – Fall vom Handy)
+  await put(11, '201', ['33426', '33826']); await put(12, '201', ['34226']);
+  r = await hits('342');
+  check('Suche „342“: nur Charge 34226, nicht 33426 (342 steht dort nur in der Mitte)', r.length === 1 && /^12 Modell 201 · Charge 34226$/.test(r[0]), r.join(' / '));
+  r = await hits('334');
+  check('Suche „334“: Charge 33426, rechts „auch 33826“', r.length === 1 && /Charge 33426 auch 33826$/.test(r[0]), r.join(' / '));
   r = await hits('26');
-  check('Suche nach Chargenteil „26“: auch nach Charge sortiert', r.map(t => t.split(' ')[0]).join(',') === '6,3,10,5,3', r.join(' / '));
-  check('… Vorjahres-Charge 99925 erscheint nicht als eigene Zeile', !r.some(t => /Charge 99925/.test(t)));
+  check('Suche „26“ (nur die Jahreszahl) findet keine Charge, die auf 26 endet', !r.some(t => /Charge \d+26/.test(t)), r.join(' / '));
   // 3.14: 19 und 20 enden unten auf einer Linie (auch auf dem kleinen iPhone SE mit verkleinertem Plan)
   for (const [w, h] of [[393, 659], [375, 553], [430, 932]]) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);

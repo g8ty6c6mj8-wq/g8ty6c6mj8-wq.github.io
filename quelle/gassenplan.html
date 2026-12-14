@@ -980,7 +980,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
 <script>
 (() => {
   // Version: bei jeder Verbesserung erhöhen (siehe CHANGELOG.md)
-  const APP_VERSION = '3.14', APP_STAGE = 'Alpha';
+  const APP_VERSION = '3.15', APP_STAGE = 'Alpha';
   // App-Versionen mit Datum: wird beim Bauen aus CHANGELOG.md eingesetzt
   const VERSION_HISTORY = /*VERSION_HISTORY*/[];
   const TOTAL = 31, RIGHT_END = 19;
@@ -992,11 +992,10 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
   // Was ist neu: erscheint bei jedem Öffnen, bis man es schließt; bei der nächsten Version wieder
   // silent: true = Update ohne Fenster „Was ist neu“ (nur auf Wunsch des Inhabers)
   const WHATS_NEW = {
-    version: '3.14', from: '3.13',
+    version: '3.15', from: '3.14',
     items: [
-      ['Sortierung erklärt', 'Über den Suchergebnissen steht jetzt: „Sortiert nach Charge: kleinste oben, größte unten“.'],
-      ['19 und 20 unten', 'Gasse 19 und Gasse 20 liegen auf jedem Handy ganz unten auf einer Linie.'],
-      ['Fertig immer sichtbar', 'Bei langen Trefferlisten bleibt der Knopf „Fertig“ unten stehen.'],
+      ['Genauere Suche', 'Die Suche findet nur noch Chargen und Modelle, die mit den eingetippten Ziffern beginnen. „342“ findet 34226, aber nicht mehr 33426.'],
+      ['Rest der Gasse bleibt', 'Rechts klein steht weiterhin, welche Chargen sonst noch in derselben Gasse stehen.'],
     ],
   };
   const NEWS_KEY = 'gassenplan-neu-gelesen';
@@ -1138,12 +1137,13 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], 'de', { numeric: true });
   }
 
+  // Suche: Modell oder Charge muss mit dem Eingetippten BEGINNEN ("342" findet 34226, nicht 33426)
   function matches() {
     const q = state.query.trim().toLowerCase();
     if (state.filterModel) return state.placements.filter(p => p.modell === state.filterModel);
     if (!q) return null;
     return state.placements.filter(p =>
-      p.modell.toLowerCase().includes(q) || (p.chargen || []).some(c => c.toLowerCase().includes(q)));
+      p.modell.toLowerCase().startsWith(q) || (p.chargen || []).some(c => c.toLowerCase().startsWith(q)));
   }
 
   // Merkt sich den letzten Stand je Platz, um Änderungen kurz aufleuchten zu lassen
@@ -1180,7 +1180,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
         stack.append(el('span', { class: 't' + cls },
           el('b', {}, p.modell),
           ch.length
-            ? ch.map(c => el('span', { class: 'ch' + (q && c.toLowerCase().includes(q) ? ' hl' : '') }, c))
+            ? ch.map(c => el('span', { class: 'ch' + (q && c.toLowerCase().startsWith(q) ? ' hl' : '') }, c))
             : el('span', { class: 'ch none' }, 'ohne Charge')));
       }
       const sig = ps.map(p => p.modell + ':' + (p.chargen || []).join(',')).join(';');
@@ -1272,7 +1272,7 @@ body.intro .seam > .g, body.intro .legend { animation: fade .5s ease both; anima
     const rows = [];
     hits.forEach(p => {
       const all = (p.chargen || []).slice().sort(chargeOrder);
-      const shown = !q || p.modell.toLowerCase().includes(q) ? all : all.filter(c => c.toLowerCase().includes(q));
+      const shown = !q || p.modell.toLowerCase().startsWith(q) ? all : all.filter(c => c.toLowerCase().startsWith(q));
       if (!shown.length) rows.push({ p, c: undefined, rest: all });
       shown.forEach(c => rows.push({ p, c, rest: all.filter(x => x !== c) }));
     });

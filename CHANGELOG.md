@@ -6,6 +6,9 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.15 · Alpha · 14.12.2026
+- Suche: Treffer nur noch, wenn Charge oder Modell mit dem Eingetippten beginnt („342“ findet 34226, nicht mehr 33426)
+
 ## 3.14 · Alpha · 11.12.2026
 - Suche: Hinweis „Sortiert nach Charge: kleinste oben, größte unten“ über den Ergebnissen
 - Gasse 19 und 20 enden auf jedem Handy ganz unten auf einer Linie (auch wenn der Plan verkleinert ist)
