@@ -6,6 +6,10 @@ große Umbauten springen auf die nächste ganze Zahl.
 
 Sicherungen: Für jede Version gibt es einen Zweig `backup-<Version>` (z. B. `backup-2.3`) mit genau diesem Stand. Zum Zurücksetzen wird `main` auf diesen Stand gebracht.
 
+## 3.16 · Alpha · 23.12.2026
+- Zwei neue Plätze links über Gasse 31: Puffer 1 (direkt über 31) und Puffer 2 (darüber), gleich dick wie die Gassen, gestreift, Schild P1/P2; eintragen, umlagern und suchen wie bei Gassen. Zählung der Gassen unverändert
+- Einstellungen zusätzlich im runden Menü (≡); links oben steht der Knopf jetzt vor der Farberklärung, damit er auf kleinen Handys sichtbar bleibt
+
 ## 3.15 · Alpha · 14.12.2026
 - Suche: Treffer nur noch, wenn Charge oder Modell mit dem Eingetippten beginnt („342“ findet 34226, nicht mehr 33426)
 

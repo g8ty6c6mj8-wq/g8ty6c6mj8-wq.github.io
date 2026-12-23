@@ -26,3 +26,5 @@ Aussehen: Farben, Schriftgrößen, Tippflächen und Abstände stehen in `docs/ST
 
 Nicht ändern ohne Rückfrage: Zählung der Gassen (rechts 1–19 von vorne nach hinten, links 20–31 zurück),
 Eingang bei 19/20, gleiche Dicke aller Gassen, Modelle und Chargen nie abschneiden.
+Über Gasse 31 liegen links Puffer 1 (direkt über 31) und Puffer 2 (ganz oben), intern Platz 32 und 33,
+gleich dick wie die Gassen, ohne Zwischenplätze (seit 3.16, Wunsch des Inhabers).

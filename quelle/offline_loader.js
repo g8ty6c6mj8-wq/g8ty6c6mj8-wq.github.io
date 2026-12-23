@@ -414,7 +414,7 @@
     } catch (_) {}
   };
 
-  const where = g => isHalf(g) ? 'mittig auf ' + label(g) : 'in Gasse ' + g;
+  const where = g => isHalf(g) ? 'mittig auf ' + label(g) : 'in ' + gName(g);
   function describe(x) {
     const what = x.m === BELEGT ? 'Belegt' : 'Modell ' + x.m;
     switch (x.a) {
@@ -422,7 +422,7 @@
       case 'del': return (x.m === BELEGT ? 'Belegt entfernt ' + where(x.g) : what + ' ' + where(x.g) + ' entfernt') + (x.c && x.c.length ? ' (Chargen ' + x.c.join(', ') + ')' : '');
       case 'ch+': return 'Charge ' + x.c + ' eingetragen · ' + what + ' ' + where(x.g);
       case 'ch-': return 'Charge ' + x.c + ' entfernt · ' + what + ' ' + where(x.g);
-      case 'mv': return what + ' umgelagert: ' + (isHalf(x.g) ? 'mittig ' + label(x.g) : 'Gasse ' + x.g) + ' → ' + (isHalf(x.to) ? 'mittig ' + label(x.to) : 'Gasse ' + x.to) + (x.c && x.c.length ? ' (Chargen ' + x.c.join(', ') + ')' : '');
+      case 'mv': return what + ' umgelagert: ' + (isHalf(x.g) ? 'mittig ' + label(x.g) : gName(x.g)) + ' → ' + (isHalf(x.to) ? 'mittig ' + label(x.to) : gName(x.to)) + (x.c && x.c.length ? ' (Chargen ' + x.c.join(', ') + ')' : '');
       case 'model': return 'Modell ' + x.m + ' angelegt';
       default: return 'Änderung';
     }

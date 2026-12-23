@@ -70,6 +70,31 @@ const URL = 'file://' + process.cwd() + '/site/index.html';
     const inhalt = [...h.children].reduce((n, c) => n + c.getBoundingClientRect().width, 0);
     return { breite: Math.round(r.width), inhalt: Math.round(inhalt), gasse: Math.round(a.width), amRand: Math.abs(r.right - a.right) < 6 || Math.abs(r.left - a.left) < 6, ganz: h.scrollWidth <= h.clientWidth + 1 }; });
   check('Belegter Zwischenplatz nur so breit wie sein Inhalt, am äußeren Rand, nichts abgeschnitten', w.breite <= w.inhalt + 12 && w.breite < w.gasse - 34 && w.amRand && w.ganz, JSON.stringify(w));
+  // 3.16: Puffer 1 und 2 über Gasse 31
+  const order = await p.evaluate(() => [...document.querySelectorAll('#left > .g .plate')].slice(0, 4).map(x => x.textContent.trim()));
+  check('Links oben: P2, P1, dann 31', order.join(',') === 'P2,P1,31,30', order.join(','));
+  const pname = await p.evaluate(() => [...document.querySelectorAll('#left > .g.puffer .pname')].map(x => x.textContent));
+  check('Puffer sind beschriftet „Puffer 2“, „Puffer 1“', pname.join(',') === 'Puffer 2,Puffer 1', pname.join(','));
+  const dick = await p.evaluate(() => [...new Set([...document.querySelectorAll('.rack > .g')].map(g => Math.round(g.getBoundingClientRect().height)))]);
+  check('Puffer gleich dick wie alle Gassen', dick.length === 1, dick.join(','));
+  const pf = p.locator('#left > .g.puffer').nth(1);   // Puffer 1
+  await pf.click(); await p.waitForTimeout(400);
+  const head = await p.evaluate(() => [document.getElementById('sheet-h').textContent, document.getElementById('sheet-eyebrow').textContent, document.getElementById('prev-n').textContent, document.getElementById('next-n').textContent]);
+  check('Fenster: „Puffer 1“, direkt über Gasse 31, zurück 31, weiter P2', head[0] === 'Puffer 1' && /direkt über Gasse 31/.test(head[1]) && head[2] === '31' && head[3] === 'P2', head.join(' | '));
+  await p.getByRole('button', { name: '+ 101' }).click(); await p.fill('#place-charge', '80026'); await p.press('#place-charge', 'Enter'); await p.waitForTimeout(300);
+  const e32 = await p.evaluate(() => JSON.parse(localStorage.getItem('gassenplan-offline-v1')).belegung['g32_101'] || null);
+  check('In Puffer 1 eingetragen (gespeichert als Platz 32)', !!e32 && JSON.stringify(e32.chargen) === '["80026"]', JSON.stringify(e32));
+  check('Plan zeigt 101 in Puffer 1, Beschriftung weicht dem Eintrag', /101/.test(await pf.innerText()) && await pf.locator('.pname').isHidden());
+  await p.locator('.model', { hasText: '101' }).getByRole('button', { name: 'Verschieben' }).click(); await p.waitForTimeout(200);
+  await p.locator('.movebox .mv[aria-label="Nach Puffer 2"]').click(); await p.waitForTimeout(300);
+  check('Umlagern nach Puffer 2', /verschoben nach Puffer 2/.test(await p.locator('#toast').innerText()));
+  await p.click('#close'); await p.waitForTimeout(400);
+  r = await hits('800');
+  check('Suche findet die Charge im Puffer: „P2 · Puffer 2 · Modell 101“', r.length === 1 && /^P2 Puffer 2 · Modell 101 · Charge 80026$/.test(r[0]), r.join(' / '));
+  // Einstellungen im runden Menü
+  await p.click('#room-fab'); await p.waitForTimeout(300);
+  await p.click('#menu-settings'); await p.waitForTimeout(500);
+  check('Einstellungen über das runde Menü erreichbar', await p.locator('#settings').isVisible());
   check('Keine Fehler im Browser', !errs.length, errs.join(' | '));
   await browser.close();
   console.log(results.every(Boolean) ? 'ALLES OK (' + results.length + ' Prüfungen)' : 'FEHLER');
